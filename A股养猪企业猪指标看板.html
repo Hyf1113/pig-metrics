@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A股养猪企业猪指标看板 · 2026年11月</title>
+<style>
+  :root{
+    --bg:#f4f1ea;
+    --surface:#fffdf8;
+    --surface-2:#efe9de;
+    --ink:#211d18;
+    --muted:#736b5f;
+    --line:#e2dacc;
+    --accent:#b4462c;
+    --accent-soft:#f3e2db;
+    --green:#2f6b50;
+    --green-soft:#e2eee7;
+    --amber:#a97c22;
+    --shadow:0 1px 2px rgba(33,29,24,.04),0 12px 30px -18px rgba(33,29,24,.35);
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font:15px/1.65 "Inter","Noto Sans SC","PingFang SC","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .container{max-width:1240px;margin:0 auto;padding:0 24px}
+
+  /* ---------- top bar ---------- */
+  .topbar{
+    position:sticky;top:0;z-index:30;
+    background:rgba(244,241,234,.86);
+    backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .topbar-inner{display:flex;align-items:center;gap:16px;height:60px}
+  .logo{
+    width:34px;height:34px;border-radius:10px;flex:none;
+    background:var(--accent);color:#fff;display:grid;place-items:center;
+    font-weight:700;font-size:16px;letter-spacing:0;
+    box-shadow:inset 0 -2px 0 rgba(0,0,0,.12);
+  }
+  .brand{font-weight:650;letter-spacing:.2px}
+  .brand small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:.6px}
+  .nav{display:flex;gap:4px;margin-left:auto;overflow-x:auto;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{
+    text-decoration:none;color:var(--muted);font-size:13px;padding:7px 11px;border-radius:8px;white-space:nowrap;
+  }
+  .nav a:hover{background:var(--surface-2);color:var(--ink)}
+  .asof{font-size:11.5px;color:var(--muted);white-space:nowrap;border-left:1px solid var(--line);padding-left:16px}
+  .asof b{color:var(--ink);font-weight:600}
+
+  /* ---------- hero ---------- */
+  .hero{padding:52px 0 26px}
+  .kicker{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:12px;letter-spacing:1.6px;text-transform:uppercase;
+    color:var(--accent);font-weight:600;margin-bottom:16px;
+  }
+  .kicker::before{content:"";width:26px;height:1px;background:var(--accent)}
+  h1{
+    font-family:"Noto Serif SC","Songti SC","SimSun",serif;
+    font-size:clamp(30px,4.1vw,46px);
+    line-height:1.18;letter-spacing:-.5px;margin:0 0 14px;font-weight:700;
+  }
+  .lede{max-width:760px;color:var(--muted);font-size:15.5px;margin:0}
+  .lede b{color:var(--ink);font-weight:600}
+
+  .kpis{
+    display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:32px;
+  }
+  .kpi{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;
+    padding:16px 16px 14px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+    animation:rise .5s cubic-bezier(.2,.7,.3,1) both;
+  }
+  .kpi::after{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:var(--accent);opacity:.55}
+  .kpi:nth-child(2){animation-delay:.05s}.kpi:nth-child(3){animation-delay:.1s}
+  .kpi:nth-child(4){animation-delay:.15s}.kpi:nth-child(5){animation-delay:.2s}
+  .kpi-label{font-size:11.5px;color:var(--muted);letter-spacing:.3px}
+  .kpi-value{font-size:26px;font-weight:700;line-height:1.2;margin-top:6px;letter-spacing:-.4px;font-variant-numeric:tabular-nums}
+  .kpi-value span{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px;letter-spacing:0}
+  .kpi-sub{font-size:11.5px;color:var(--muted);margin-top:4px}
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+  /* ---------- sections ---------- */
+  section{padding:34px 0}
+  .sec-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px;flex-wrap:wrap}
+  .sec-num{
+    font-family:"Noto Serif SC",serif;font-size:13px;color:var(--accent);
+    font-weight:700;letter-spacing:1px;border:1px solid var(--accent);
+    border-radius:999px;padding:2px 9px;opacity:.85;
+  }
+  h2{font-family:"Noto Serif SC","Songti SC",serif;font-size:24px;margin:0;letter-spacing:-.2px}
+  .sec-desc{color:var(--muted);font-size:13.5px;margin:6px 0 20px;max-width:860px}
+
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    box-shadow:var(--shadow);
+  }
+  .card-pad{padding:20px 22px}
+
+  /* ---------- legend / chips ---------- */
+  .legend{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+  .chip{
+    display:inline-flex;align-items:center;gap:7px;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:4px 11px;font-size:12px;font-family:inherit;
+    transition:.16s;opacity:.55;
+  }
+  .chip i{width:8px;height:8px;border-radius:50%;display:block;flex:none}
+  .chip.on{opacity:1;color:var(--ink);border-color:#cfc5b4;background:#fff}
+  .chip:hover{border-color:#c4b9a7}
+
+  .chart-host{position:relative;width:100%}
+  .chart-host svg{display:block;width:100%;height:auto;overflow:visible}
+  .tip{
+    position:absolute;pointer-events:none;opacity:0;transition:opacity .12s;
+    background:#241f19;color:#f7f2e9;border-radius:10px;padding:10px 12px;
+    font-size:12px;line-height:1.55;min-width:132px;z-index:5;
+    box-shadow:0 10px 26px -10px rgba(0,0,0,.5);white-space:nowrap;
+  }
+  .tip.show{opacity:1}
+  .tip .t-month{font-weight:600;margin-bottom:4px;font-size:12.5px;letter-spacing:.3px}
+  .tip .t-row{display:flex;align-items:center;gap:7px;justify-content:space-between}
+  .tip .t-row i{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:5px;flex:none}
+  .tip .t-row em{font-style:normal;color:#cfc4b3;margin-right:10px}
+  .tip .t-row b{font-variant-numeric:tabular-nums;font-weight:600}
+
+  /* ---------- bar chart ---------- */
+  .bars{display:flex;flex-direction:column;gap:4px}
+  .bar-row{
+    display:grid;grid-template-columns:150px 1fr 74px 70px;align-items:center;gap:12px;
+    padding:6px 4px;border-radius:9px;
+  }
+  .bar-row:hover{background:var(--surface-2)}
+  .bar-name{font-size:13.5px;font-weight:600;display:flex;align-items:baseline;gap:7px;overflow:hidden;white-space:nowrap}
+  .bar-name span{font-weight:400;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+  .bar-track{height:12px;background:#ece5d9;border-radius:99px;overflow:hidden;position:relative}
+  .bar-fill{
+    height:100%;border-radius:99px;
+    background:linear-gradient(90deg,#c9704f,#b4462c);
+    animation:grow .7s cubic-bezier(.2,.7,.3,1) both;transform-origin:left;
+  }
+  @keyframes grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+  .bar-val{text-align:right;font-size:13px;font-variant-numeric:tabular-nums;font-weight:600}
+  .bar-yoy{text-align:right;font-size:11.5px;font-variant-numeric:tabular-nums;padding:2px 0;border-radius:6px}
+  .bar-yoy.up{color:#b23a2e;background:#fbeae6}
+  .bar-yoy.down{color:var(--green);background:var(--green-soft)}
+  .bar-yoy.na{color:var(--muted);background:transparent}
+
+  /* ---------- table ---------- */
+  .table-tools{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+  .search{
+    flex:1;min-width:200px;max-width:340px;display:flex;align-items:center;gap:8px;
+    border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:8px 12px;
+  }
+  .search input{border:0;outline:0;background:transparent;font:inherit;font-size:13.5px;width:100%;color:var(--ink)}
+  .search svg{flex:none;opacity:.5}
+  .hint{font-size:12px;color:var(--muted)}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+  table{border-collapse:collapse;width:100%;min-width:940px;font-size:13px}
+  thead th{
+    position:sticky;top:0;z-index:2;background:#f7f2e9;
+    text-align:right;font-weight:600;color:var(--muted);font-size:11.5px;
+    padding:11px 12px;white-space:nowrap;border-bottom:1px solid var(--line);cursor:pointer;user-select:none;
+  }
+  thead th:first-child{text-align:left}
+  thead th:hover{color:var(--ink)}
+  thead th .arrow{opacity:.35;font-size:9px;margin-left:3px}
+  thead th.sorted .arrow{opacity:1;color:var(--accent)}
+  tbody td{
+    padding:10px 12px;text-align:right;border-bottom:1px solid #f0eade;
+    font-variant-numeric:tabular-nums;white-space:nowrap;
+  }
+  tbody td:first-child{text-align:left;font-weight:600;font-variant-numeric:normal}
+  tbody td:first-child small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:.2px}
+  tbody tr{cursor:pointer;transition:background .12s}
+  tbody tr:hover{background:#faf6ee}
+  tbody tr:last-child td{border-bottom:0}
+  .pos{color:#b23a2e}.neg{color:var(--green)}
+  .muted{color:var(--muted)}
+  .cal{font-size:11.5px;color:var(--muted);white-space:normal;max-width:200px;line-height:1.4}
+  .footnote{font-size:12px;color:var(--muted);margin-top:12px;line-height:1.7}
+
+  /* ---------- company detail ---------- */
+  .pills{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:16px}
+  .pill{
+    border:1px solid var(--line);background:var(--surface);color:var(--muted);
+    border-radius:999px;padding:6px 13px;font-size:12.5px;cursor:pointer;font-family:inherit;transition:.15s;
+  }
+  .pill:hover{border-color:#c9bfae;color:var(--ink)}
+  .pill.on{background:var(--ink);color:#f7f2e9;border-color:var(--ink)}
+  .detail-head{display:flex;align-items:baseline;gap:12px;margin-bottom:12px}
+  .detail-head h3{margin:0;font-size:18px;font-family:"Noto Serif SC",serif}
+  .detail-head .tag{font-size:11.5px;color:var(--muted);border:1px solid var(--line);padding:2px 8px;border-radius:999px}
+  .detail-stats{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:16px}
+  .dstat .l{font-size:11.5px;color:var(--muted)}
+  .dstat .v{font-size:19px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+  .dstat .v small{font-size:11.5px;font-weight:500;color:var(--muted);margin-left:2px}
+  table.mini{min-width:560px}
+  table.mini thead th{cursor:default;background:#f7f2e9}
+  table.mini tbody tr{cursor:default}
+
+  /* ---------- industry ---------- */
+  .ind-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .ind-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 16px;box-shadow:var(--shadow);
+  }
+  .ind-card .l{font-size:12px;color:var(--muted)}
+  .ind-card .v{font-size:24px;font-weight:700;margin-top:6px;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+  .ind-card .v small{font-size:12px;font-weight:500;color:var(--muted);margin-left:3px}
+  .ind-card .d{font-size:12px;margin-top:3px;color:var(--muted)}
+  .ind-card .d b{font-weight:600}
+  .ind-card.wide{grid-column:span 2}
+
+  .callout{
+    border-left:2px solid var(--accent);background:linear-gradient(90deg,var(--accent-soft),transparent 70%);
+    padding:14px 18px;border-radius:0 12px 12px 0;font-size:13.5px;color:#4a4036;
+  }
+  .callout b{color:var(--ink)}
+
+  /* ---------- sources ---------- */
+  footer{border-top:1px solid var(--line);margin-top:20px;padding:30px 0 60px;color:var(--muted);font-size:12.5px}
+  .src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 24px;margin-top:10px}
+  .src-grid a{text-decoration:none;color:var(--muted);display:block;padding:3px 0;border-bottom:1px dashed transparent}
+  .src-grid a:hover{color:var(--accent);border-color:var(--accent)}
+  .disclaimer{margin-top:18px;line-height:1.75;max-width:900px}
+  .foot-title{color:var(--ink);font-weight:600;letter-spacing:.4px;font-size:12.5px;margin-bottom:4px}
+
+  @media (max-width:1020px){
+    .kpis{grid-template-columns:repeat(3,1fr)}
+    .ind-grid{grid-template-columns:repeat(2,1fr)}
+    .ind-card.wide{grid-column:span 2}
+    .src-grid{grid-template-columns:repeat(2,1fr)}
+  }
+  @media (max-width:680px){
+    .container{padding:0 16px}
+    .hero{padding:34px 0 18px}
+    .kpis{grid-template-columns:repeat(2,1fr)}
+    .kpi-value{font-size:22px}
+    .asof{display:none}
+    .bar-row{grid-template-columns:110px 1fr 58px 58px;gap:8px}
+    .bar-name{font-size:12.5px}
+    .ind-grid{grid-template-columns:1fr}
+    .ind-card.wide{grid-column:span 1}
+    .src-grid{grid-template-columns:1fr}
+    .nav{display:none}
+    section{padding:26px 0}
+  }
+  @media print{
+    body{background:#fff}
+    .topbar,.nav,.table-tools,.pills,.legend{display:none!important}
+    .card,.kpi,.ind-card{box-shadow:none}
+    section{break-inside:avoid}
+    .bar-fill{animation:none}
+    .card,.kpi,.ind-card{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar no-print">
+  <div class="container topbar-inner">
+    <div class="logo">猪</div>
+    <div class="brand">猪指标看板<small>A-SHARE PIG PRODUCERS · MONTHLY</small></div>
+    <nav class="nav">
+      <a href="#rank">出栏排行</a>
+      <a href="#vol">月度出栏</a>
+      <a href="#price">月度价格</a>
+      <a href="#table">企业总表</a>
+      <a href="#detail">单企明细</a>
+      <a href="#industry">行业背景</a>
+    </nav>
+    <div class="asof" id="asofBox">数据截止 <b>2026-11-30</b><br>公告披露至 12-11</div>
+  </div>
+</div>
+
+<div class="container">
+  <header class="hero">
+    <div class="kicker">生猪养殖 · 月度经营数据</div>
+    <h1>A股养猪企业<br>猪指标月度看板</h1>
+    <p class="lede">
+      汇总 A 股主要生猪养殖上市公司每月披露的<b>出栏量、销售收入、销售均价</b>，
+      覆盖 2026 年 1—11 月。当前行业处于<b>深度亏损的周期底部</b>：
+      11 月头部企业均价集体跌破 9 元/公斤，同比降幅普遍超过两成。
+    </p>
+
+    <div class="kpis">
+      <div class="kpi">
+        <div class="kpi-label">三大龙头 11 月出栏</div>
+        <div class="kpi-value">1077.1<span>万头</span></div>
+        <div class="kpi-sub">牧原 + 温氏 + 新希望</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">11 月均价区间</div>
+        <div class="kpi-value">8.00–10.96<span>元/kg</span></div>
+        <div class="kpi-sub">最低天邦 · 最高东瑞</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">全国生猪月均价</div>
+        <div class="kpi-value" id="kpiHogPrice">9.2<span>元/kg</span></div>
+        <div class="kpi-sub" id="kpiHogPriceSub">环比 -4.66%，月内 V 型</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">能繁母猪存栏（Q3末）</div>
+        <div class="kpi-value">3602<span>万头</span></div>
+        <div class="kpi-sub">同比 -10.7%，为正常保有量 96.0%</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">自繁自养头均盈利</div>
+        <div class="kpi-value">-328.67<span>元/头</span></div>
+        <div class="kpi-sub">11 月均值，行业仍深亏</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 01 排行 -->
+  <section id="rank">
+    <div class="sec-head"><span class="sec-num">01</span><h2>11 月出栏量排行</h2></div>
+    <p class="sec-desc">
+      按 2026 年 11 月单月生猪销量排序（单位：万头）。右侧为销量同比增速，
+      <span class="pos">红涨</span> / <span class="neg">绿跌</span>。不同公司口径含仔猪与否不同，横向对比请留意口径列。
+    </p>
+    <div class="card card-pad">
+      <div class="bars" id="bars"></div>
+    </div>
+  </section>
+
+  <!-- 02 月度出栏 -->
+  <section id="vol">
+    <div class="sec-head"><span class="sec-num">02</span><h2>月度出栏量走势</h2></div>
+    <p class="sec-desc">2026 年 1—11 月各公司月度生猪销量（万头）。点击图例可切换显示；鼠标悬停查看当月数值。</p>
+    <div class="card card-pad">
+      <div class="legend" id="volLegend"></div>
+      <div class="chart-host" id="volChart"><div class="tip" id="volTip"></div></div>
+    </div>
+  </section>
+
+  <!-- 03 价格 -->
+  <section id="price">
+    <div class="sec-head"><span class="sec-num">03</span><h2>月度销售均价走势</h2></div>
+    <p class="sec-desc">
+      商品猪/毛猪销售均价（元/公斤）。黑色虚线为 8 家公司按出栏量加权的样本均价，可视为行业价格中枢的近似。
+      各公司价格口径略有差异（商品猪、肥猪、毛猪），趋势一致。
+    </p>
+    <div class="card card-pad">
+      <div class="legend" id="priceLegend"></div>
+      <div class="chart-host" id="priceChart"><div class="tip" id="priceTip"></div></div>
+    </div>
+  </section>
+
+  <!-- 04 总表 -->
+  <section id="table">
+    <div class="sec-head"><span class="sec-num">04</span><h2>11 月企业经营数据总表</h2></div>
+    <p class="sec-desc">点击表头排序，点击行可在下方查看该公司 1—11 月月度明细。金额单位：亿元；均价单位：元/公斤。</p>
+    <div class="table-tools no-print">
+      <label class="search">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜索公司名称或代码">
+      </label>
+      <span class="hint">共 <b id="rowCount">0</b> 家 · 环比由月度数据计算 · 同比为公告披露值</span>
+    </div>
+    <div class="table-wrap">
+      <table id="mainTable">
+        <thead>
+          <tr>
+            <th data-key="name">企业<span class="arrow">▲▼</span></th>
+            <th data-key="vol">11月出栏<span class="arrow">▲▼</span></th>
+            <th data-key="mom">环比<span class="arrow">▲▼</span></th>
+            <th data-key="yoy">同比<span class="arrow">▲▼</span></th>
+            <th data-key="rev">11月收入<span class="arrow">▲▼</span></th>
+            <th data-key="price">11月均价<span class="arrow">▲▼</span></th>
+            <th data-key="cumVol">1-11月累计<span class="arrow">▲▼</span></th>
+            <th data-key="cumRev">累计收入<span class="arrow">▲▼</span></th>
+            <th>口径</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <p class="footnote">
+      * 华统股份、罗牛山 11 月简报暂未检索到公开报道，表中为其 <b>10 月</b> 披露数据；正虹科技仅披露 11 月销量同比增速（+468.11%），未单列绝对量。
+      天邦、唐人神、金新农的销量含仔猪，其均价对应商品猪/肥猪，量价口径不完全匹配。
+    </p>
+  </section>
+
+  <!-- 05 单企明细 -->
+  <section id="detail">
+    <div class="sec-head"><span class="sec-num">05</span><h2>单企业月度明细</h2></div>
+    <p class="sec-desc">选择公司，查看其 2026 年 1—11 月的逐月出栏、收入与均价。</p>
+    <div class="card card-pad">
+      <div class="pills" id="pills"></div>
+      <div class="detail-head">
+        <h3 id="dName">牧原股份</h3>
+        <span class="tag" id="dCode">002714</span>
+        <span class="tag" id="dCal">商品猪</span>
+      </div>
+      <div class="detail-stats" id="dStats"></div>
+      <div class="table-wrap">
+        <table class="mini">
+          <thead>
+            <tr><th>月份</th><th>出栏（万头）</th><th>收入（亿元）</th><th>均价（元/kg）</th><th>出栏环比</th><th>均价环比</th></tr>
+          </thead>
+          <tbody id="dBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 06 行业 -->
+  <section id="industry">
+    <div class="sec-head"><span class="sec-num">06</span><h2>行业供需与价格背景</h2></div>
+    <p class="sec-desc">企业月报之外，产能、存栏与行业均价决定了周期位置。</p>
+    <div class="ind-grid">
+      <div class="ind-card">
+        <div class="l">前三季度全国生猪出栏</div>
+        <div class="v">53,739<small>万头</small></div>
+        <div class="d">同比 <b class="pos">+1.4%</b>，增速较上半年回落 0.3pct</div>
+      </div>
+      <div class="ind-card">
+        <div class="l">三季度末生猪存栏</div>
+        <div class="v">42,533<small>万头</small></div>
+        <div class="d">同比 <b class="neg">-2.6%</b></div>
+      </div>
+      <div class="ind-card">
+        <div class="l">能繁母猪存栏</div>
+        <div class="v">3,602<small>万头</small></div>
+        <div class="d">同比 <b class="neg">-10.7%</b>，首次跌破 3,750 万头正常保有量</div>
+      </div>
+      <div class="ind-card">
+        <div class="l">11 月全国生猪均价</div>
+        <div class="v" id="indHogPrice">9.2<small>元/公斤</small></div>
+        <div class="d" id="indHogPriceSub">环比 <b class="neg">-4.66%</b>；月内 9.01 → 8.52 → 10.14 元 V 型</div>
+      </div>
+      <div class="ind-card">
+        <div class="l">11 月自繁自养头均盈利</div>
+        <div class="v">-328.67<small>元/头</small></div>
+        <div class="d">仔猪育肥 <b class="neg">-267.05 元/头</b></div>
+      </div>
+      <div class="ind-card">
+        <div class="l">12 月样本企业出栏计划</div>
+        <div class="v">-4.30<small>%</small></div>
+        <div class="d">按日均口径降幅约 <b>7.38%</b>，部分猪源延至 2027 年 1 月</div>
+      </div>
+      <div class="ind-card wide">
+        <div class="l">机构对 12 月猪价的判断</div>
+        <div class="v" style="font-size:17px;line-height:1.5">震荡偏强，但上行空间有限</div>
+        <div class="d">上海钢联：主流区间 <b>9.8—11.0 元/公斤</b>；卓创资讯：12 月月均价约 <b>10.43 元/公斤</b>（环比回升）</div>
+      </div>
+    </div>
+
+    <div class="callout" style="margin-top:18px">
+      <b>周期含义：</b>能繁母猪去化传导至商品猪出栏通常需要约 10 个月，叠加 PSY 提升与压栏隐性库存，
+      短期供给收缩仍难兑现。对养殖企业而言，低价周期里拉开差距的不再是"卖多少头"，
+      而是<b>出栏节奏与完全成本</b>——压栏还是出栏，直接决定现金流与生存空间。
+    </div>
+  </section>
+
+  <footer>
+    <div class="foot-title">数据来源</div>
+    <div class="src-grid">
+      <a href="https://static.cninfo.com.cn/finalpage/2026-12-08/1225711881.PDF" target="_blank" rel="noopener">牧原股份 · 2026年11月销售简报</a>
+      <a href="https://pdf.dfcfw.com/pdf/H2_AN202612071832443223_1.pdf" target="_blank" rel="noopener">温氏股份 · 2026年11月主产品销售简报</a>
+      <a href="https://static.cninfo.com.cn/finalpage/2026-12-08/1225710807.PDF" target="_blank" rel="noopener">新希望 · 2026年11月销售情况简报</a>
+      <a href="https://static.cninfo.com.cn/finalpage/2026-12-09/1225713537.PDF" target="_blank" rel="noopener">正邦科技 · 2026年11月生猪销售简报</a>
+      <a href="https://static.cninfo.com.cn/finalpage/2026-12-09/1225714520.PDF" target="_blank" rel="noopener">天邦食品 · 2026年11月商品猪销售简报</a>
+      <a href="http://dataclouds.cninfo.com.cn/shgonggao/hsomarket/2026/20261208/3419ec20ca8c49f8aad7df824673ad96.PDF" target="_blank" rel="noopener">神农集团 · 2026年11月养殖业务数据</a>
+      <a href="http://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-08/38ab932e-d0a9-4c0b-afb1-90b42d4e4e75.PDF" target="_blank" rel="noopener">立华股份 · 2026年11月销售情况简报</a>
+      <a href="https://static.cninfo.com.cn/finalpage/2026-12-11/1225718380.PDF" target="_blank" rel="noopener">唐人神 · 2026年11月生猪销售简报</a>
+      <a href="https://static.cninfo.com.cn/finalpage/2026-12-11/1225717688.PDF" target="_blank" rel="noopener">新五丰 · 2026年11月生猪业务数据</a>
+      <a href="https://static.cninfo.com.cn/finalpage/2026-12-09/1225714661.PDF" target="_blank" rel="noopener">金新农 · 2026年11月生猪销售简报</a>
+      <a href="http://disc.static.szse.cn/download/disc/disk03/finalpage/2026-12-10/23b27414-a6f7-4441-a5dd-331fb37f4a53.PDF" target="_blank" rel="noopener">天康生物 · 2026年11月生猪销售简报</a>
+      <a href="https://stock.stockstar.com/KX2026120700018111.shtml" target="_blank" rel="noopener">巨星农牧 · 2026年11月养殖业务数据</a>
+      <a href="https://36kr.com/newsflashes/4106133881357831" target="_blank" rel="noopener">大北农 · 2026年11月商品肥猪销售</a>
+      <a href="http://paper.cnstock.com/html/2026-12/10/content_2299701.htm" target="_blank" rel="noopener">京基智农 · 2026年11月生猪销售简报</a>
+      <a href="https://stock.stockstar.com/KX2026120700024343.shtml" target="_blank" rel="noopener">东瑞股份 · 2026年11月生猪销售简报</a>
+      <a href="http://paper.cnstock.com/html/2026-12/08/content_2298836.htm" target="_blank" rel="noopener">傲农生物 · 2026年11月养殖业务数据</a>
+      <a href="https://36kr.com/newsflashes/4065156520383619" target="_blank" rel="noopener">华统股份 · 2026年10月畜禽销售简报</a>
+      <a href="https://static.cninfo.com.cn/finalpage/2026-11-12/1225667014.PDF" target="_blank" rel="noopener">罗牛山 · 2026年10月畜牧行业销售简报</a>
+      <a href="https://finance.sina.com.cn/stock/bxjj/2026-12-08/doc-inkcmquc6703452.shtml" target="_blank" rel="noopener">新浪财经 · 上市猪企11月成绩单</a>
+      <a href="https://www.nahs.org.cn/jcyj/jcgz/202610/t20261020_475092.htm" target="_blank" rel="noopener">农业农村部 · 前三季度畜牧业生产</a>
+      <a href="https://pdf.dfcfw.com/pdf/H3_AP202609041828987978_1.pdf" target="_blank" rel="noopener">2026年8月猪产品集贸市场价格监测</a>
+    </div>
+    <div class="disclaimer" id="dataStamp"></div>
+    <div class="disclaimer">
+      本页面依据各上市公司 2026 年月度销售简报及公开报道整理，所有数据未经审计，仅作阶段性经营数据参考，不构成投资建议。
+      各公司披露口径（商品猪 / 含仔猪 / 毛猪含鲜品）存在差异，跨公司比较时请结合"口径"列；月度数据因四舍五入可能存在尾差。
+      页面为自包含静态文件，无外部依赖。
+    </div>
+  </footer>
+</div>
+
+<script>
+const ALL_MONTHS = ['1月','2月','3月','4月','5月','6月','7月','8月','9月','10月','11月','12月'];
+let MONTHS = ALL_MONTHS.slice(0, 11);
+let YEAR = 2026;
+
+let DATA = [
+  { code:'002714', name:'牧原股份', vol:[700.9,460.3,675.1,714.3,688.3,622.7,666.1,703.0,642.3,591.3,598.9],
+    rev:[105.66,64.05,86.06,85.03,85.65,75.00,88.97,92.54,85.20,72.53,68.87],
+    price:[12.57,11.59,9.91,9.45,9.80,9.69,10.64,10.30,10.36,9.64,8.93],
+    yoy:-9.29, cumVol:7063.2, cumRev:909.57, cal:'商品猪', note:'不含仔猪、种猪' },
+
+  { code:'300498', name:'温氏股份', vol:[296.36,269.70,368.28,324.08,265.27,257.09,274.21,297.35,298.83,325.72,358.82],
+    rev:[46.98,39.56,48.28,38.60,32.40,30.78,36.62,40.16,40.56,41.02,42.81],
+    price:[12.75,11.62,10.11,9.27,9.70,9.62,10.80,10.86,10.75,9.78,9.18],
+    yoy:-17.58, cumVol:3335.71, cumRev:437.77, cal:'肉猪（含毛猪、鲜品）', note:'毛猪均价' },
+
+  { code:'000876', name:'新希望', vol:[112.18,98.22,130.47,120.99,123.34,125.44,122.56,120.61,113.97,128.69,119.40],
+    rev:[16.28,13.27,15.47,13.12,13.86,13.84,15.05,15.05,13.82,14.81,12.88],
+    price:[12.48,11.45,9.74,9.15,9.48,9.35,10.42,10.46,10.34,9.54,8.89],
+    yoy:-2.16, cumVol:1315.87, cumRev:157.44, cal:'商品猪', note:'不含仔猪（另售仔猪1.50万头）' },
+
+  { code:'002157', name:'正邦科技', vol:[92.75,75.73,93.64,104.43,96.38,95.27,81.76,86.79,84.23,94.76,104.16],
+    rev:[8.16,5.54,7.18,6.49,7.32,6.25,5.87,5.94,5.41,5.96,6.57],
+    price:[12.45,11.57,10.38,9.26,10.01,9.68,10.78,11.14,10.49,9.59,9.38],
+    yoy:19.95, cumVol:1009.91, cumRev:70.68, cal:'生猪合计', note:'价格为商品猪（扣除仔猪）' },
+
+  { code:'002124', name:'天邦食品', vol:[68.20,48.11,64.47,66.83,73.72,67.41,70.62,62.25,50.34,54.34,56.85],
+    rev:[6.74,4.80,5.75,5.24,5.78,4.91,5.17,4.93,4.62,4.74,4.20],
+    price:[12.50,11.57,9.82,9.14,9.42,9.17,10.10,10.14,10.03,9.03,8.22],
+    yoy:null, cumVol:683.15, cumRev:56.88, cal:'商品猪（含仔猪10.36万头）', note:'价格为商品肥猪均价' },
+
+  { code:'002567', name:'唐人神', vol:[44.51,42.95,54.16,55.26,39.48,35.82,40.23,49.23,47.53,49.95,57.75],
+    rev:[6.06,5.49,5.87,4.62,3.39,3.02,3.11,4.10,3.82,4.15,4.43],
+    price:[null,null,null,null,null,null,null,null,null,null,null],
+    yoy:26.51, cumVol:516.88, cumRev:48.08, cal:'生猪（商品猪33.77+仔猪23.98）', note:'未披露月度均价' },
+
+  { code:'600975', name:'新五丰', vol:[45.17,33.95,46.79,63.94,48.97,37.20,57.88,52.23,49.71,38.47,40.51],
+    rev:[null,null,null,null,null,null,null,null,null,null,null],
+    price:[12.42,11.58,10.08,8.66,9.41,9.16,10.38,10.35,10.43,9.69,8.70],
+    yoy:-29.61, cumVol:514.82, cumRev:null, cal:'生猪合计（商品猪27.10）', note:'仅披露商品猪销价' },
+
+  { code:'002100', name:'天康生物', vol:[null,null,null,null,null,null,null,null,null,null,46.77],
+    rev:[null,null,null,null,null,null,null,null,null,null,4.14],
+    price:[null,null,null,null,null,null,null,null,null,null,8.27],
+    yoy:17.81, cumVol:389.70, cumRev:40.95, cal:'生猪', note:'商品猪均价（扣除仔猪、种猪）' },
+
+  { code:'603477', name:'巨星农牧', vol:[null,null,null,null,null,null,null,null,null,null,25.72],
+    rev:[null,null,null,null,null,null,null,null,null,null,3.82],
+    price:[null,null,null,null,null,null,null,null,null,null,9.99],
+    yoy:-44.39, cumVol:373.68, cumRev:51.50, cal:'商品肥猪', note:'主动压减出栏' },
+
+  { code:'002385', name:'大北农', vol:[null,null,null,null,null,null,null,null,null,null,21.33],
+    rev:[null,null,null,null,null,null,null,null,null,null,2.72],
+    price:[null,null,null,null,null,null,null,null,null,null,9.50],
+    yoy:-32.37, cumVol:333.43, cumRev:43.11, cal:'商品肥猪', note:'不含仔猪、种猪' },
+
+  { code:'605296', name:'神农集团', vol:[29.53,20.54,31.66,31.80,30.84,28.03,30.09,33.64,24.28,42.84,17.45],
+    rev:[4.61,3.03,4.09,3.57,3.63,3.24,4.11,4.68,3.44,5.91,2.43],
+    price:[12.03,11.20,9.82,8.65,9.12,9.06,10.55,10.62,10.46,9.83,9.56],
+    yoy:-36.91, cumVol:320.70, cumRev:42.74, cal:'商品猪', note:'含向集团内部屠宰企业销售' },
+
+  { code:'002548', name:'金新农', vol:[19.09,10.91,16.33,14.63,15.89,10.15,10.71,14.21,10.82,7.58,11.24],
+    rev:[1.50,1.14,1.56,0.92,0.84,0.50,0.74,0.95,0.53,0.30,0.32],
+    price:[12.38,11.63,10.21,9.36,9.86,9.96,11.94,11.64,11.87,10.84,9.78],
+    yoy:-28.32, cumVol:141.56, cumRev:9.29, cal:'生猪（仔猪9.03为主）', note:'价格为商品猪均价' },
+
+  { code:'300761', name:'立华股份', vol:[19.32,17.18,18.72,20.81,16.45,20.11,17.72,21.69,20.32,20.09,19.78],
+    rev:[3.04,2.51,2.48,2.58,2.12,2.57,2.44,2.97,2.74,2.74,2.52],
+    price:[13.12,12.08,10.32,9.70,10.20,10.03,11.16,11.12,10.99,10.34,9.45],
+    yoy:14.67, cumVol:212.16, cumRev:28.71, cal:'肉猪', note:'鸡猪双主业' },
+
+  { code:'000048', name:'京基智农', vol:[null,null,null,null,null,null,null,null,null,null,18.96],
+    rev:[null,null,null,null,null,null,null,null,null,null,2.29],
+    price:[null,null,null,null,null,null,null,null,null,null,9.69],
+    yoy:3.32, cumVol:192.23, cumRev:25.89, cal:'商品肥猪', note:'' },
+
+  { code:'001201', name:'东瑞股份', vol:[null,null,null,null,null,null,null,null,null,null,16.25],
+    rev:[null,null,null,null,null,null,null,null,null,null,2.09],
+    price:[null,null,null,null,null,null,null,null,null,null,10.96],
+    yoy:null, cumVol:154.22, cumRev:19.01, cal:'生猪', note:'供港为主，均价行业最高' },
+
+  { code:'603363', name:'傲农生物', vol:[null,null,null,null,null,null,null,null,null,null,28.38],
+    rev:[null,null,null,null,null,null,null,null,null,null,null],
+    price:[null,null,null,null,null,null,null,null,null,null,null],
+    yoy:79.94, cumVol:null, cumRev:null, cal:'生猪', note:'11月末存栏94.04万头；未披露收入均价' },
+
+  { code:'002840', name:'华统股份', vol:[null,null,null,null,null,null,null,null,null,null,15.00],
+    rev:[null,null,null,null,null,null,null,null,null,null,1.93],
+    price:[null,null,null,null,null,null,null,null,null,null,10.11],
+    yoy:null, cumVol:null, cumRev:null, cal:'生猪', note:'10月数据（11月未见公开披露）', period:'10月' },
+
+  { code:'000735', name:'罗牛山', vol:[null,null,null,null,null,null,null,null,null,null,7.40],
+    rev:[null,null,null,null,null,null,null,null,null,null,0.86],
+    price:[null,null,null,null,null,null,null,null,null,null,null],
+    yoy:null, cumVol:75.41, cumRev:9.21, cal:'生猪', note:'10月数据；累计为1-10月', period:'10月' },
+
+  { code:'002661', name:'克明食品', vol:[null,null,null,null,null,null,null,null,null,null,6.72],
+    rev:[null,null,null,null,null,null,null,null,null,null,0.38],
+    price:[null,null,null,null,null,null,null,null,null,null,null],
+    yoy:30.28, cumVol:69.70, cumRev:4.97, cal:'子公司兴疆牧歌', note:'挂面主业，猪业为子公司' },
+
+  { code:'000702', name:'正虹科技', vol:[null,null,null,null,null,null,null,null,null,null,null],
+    rev:[null,null,null,null,null,null,null,null,null,null,null],
+    price:[null,null,null,null,null,null,null,null,null,null,null],
+    yoy:468.11, cumVol:null, cumRev:null, cal:'生猪', note:'仅披露同比增速，未列绝对量' }
+];
+
+const PALETTE = ['#b4462c','#2f6b50','#b8892b','#3b6ea5','#7a4b8f','#d07a3a','#3f7d7d','#8a6a4f','#a63b60','#5c7c3f','#6b7f9e'];
+
+const fmt = (v,d=1) => (v===null||v===undefined||isNaN(v)) ? '—' : Number(v).toFixed(d);
+const cls = v => (v===null||v===undefined) ? 'muted' : (v>0?'pos':(v<0?'neg':'muted'));
+const pct = (v,d=2) => (v===null||v===undefined||isNaN(v)) ? '—' : (v>0?'+':'') + Number(v).toFixed(d) + '%';
+const momOf = (arr,i) => (i>0 && arr[i]!=null && arr[i-1]!=null && arr[i-1]!==0) ? (arr[i]/arr[i-1]-1)*100 : null;
+
+/* ============ 01 横向排行 ============ */
+function renderBars(){
+  const rows = DATA.filter(d=>d.period!=='10月' && d.vol[10]!=null).sort((a,b)=>b.vol[10]-a.vol[10]);
+  const max = Math.max(...rows.map(d=>d.vol[10]));
+  document.getElementById('bars').innerHTML = rows.map(d=>{
+    const yoy = d.yoy;
+    const yCls = yoy==null ? 'na' : (yoy>0?'up':'down');
+    const tag = d.period==='10月' ? '*' : '';
+    return `<div class="bar-row" data-code="${d.code}">
+      <div class="bar-name">${d.name}${tag}<span>${d.code}</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(d.vol[10]/max*100).toFixed(2)}%"></div></div>
+      <div class="bar-val">${fmt(d.vol[10],1)}</div>
+      <div class="bar-yoy ${yCls}">${yoy==null?'—':pct(yoy,1)}</div>
+    </div>`;
+  }).join('');
+}
+
+/* ============ 折线图通用 ============ */
+const charts = [];
+function lineChart(opts){
+  const host = document.getElementById(opts.host);
+  const legend = document.getElementById(opts.legend);
+  const tip = host.querySelector('.tip');
+  const series = opts.series;
+  const yMin = opts.yMin, yMax = opts.yMax;
+  const H = opts.height || 360;
+  const pad = {l:46,r:14,t:16,b:30};
+
+  function draw(){
+    const W = Math.max(host.clientWidth, 320);
+    const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+    const x = i => pad.l + iw * i / (MONTHS.length - 1);
+    const y = v => pad.t + ih * (1 - (v - yMin) / (yMax - yMin));
+    const ticks = opts.ticks;
+    const shown = series.filter(s=>s.visible);
+
+    let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${opts.label||''}">`;
+    // grid + y labels
+    ticks.forEach(t=>{
+      const yy = y(t);
+      s += `<line x1="${pad.l}" y1="${yy}" x2="${W-pad.r}" y2="${yy}" stroke="#e9e2d5" stroke-width="1"/>`;
+      s += `<text x="${pad.l-9}" y="${yy+4}" text-anchor="end" font-size="10.5" fill="#8d8577">${t}</text>`;
+    });
+    // x labels
+    MONTHS.forEach((m,i)=>{
+      s += `<text x="${x(i)}" y="${H-9}" text-anchor="middle" font-size="10.5" fill="#8d8577">${m}</text>`;
+    });
+    // guide
+    s += `<line id="guide" x1="0" y1="${pad.t}" x2="0" y2="${pad.t+ih}" stroke="#b4462c" stroke-width="1" stroke-dasharray="3 3" opacity="0"/>`;
+
+    // series
+    shown.forEach(se=>{
+      let d = '', pen = false;
+      se.data.forEach((v,i)=>{
+        if(v==null){ pen=false; return; }
+        d += (pen?'L':'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1) + ' ';
+        pen = true;
+      });
+      s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.width||2}" ${se.dash?'stroke-dasharray="6 5"':''} stroke-linejoin="round" stroke-linecap="round"/>`;
+      se.data.forEach((v,i)=>{
+        if(v==null) return;
+        s += `<circle cx="${x(i)}" cy="${y(v)}" r="${se.dash?2:2.4}" fill="#fffdf8" stroke="${se.color}" stroke-width="1.6"/>`;
+      });
+    });
+    s += `</svg>`;
+    host.querySelector('svg')?.remove();
+    host.insertAdjacentHTML('afterbegin', s);
+
+    host.onmousemove = e=>{
+      const rect = host.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      if(mx < pad.l-10 || mx > W-pad.r+10){ tip.classList.remove('show'); host.querySelector('#guide').setAttribute('opacity','0'); return; }
+      let i = Math.round((mx - pad.l) / (iw/(MONTHS.length-1)));
+      i = Math.max(0, Math.min(MONTHS.length-1, i));
+      const gx = x(i);
+      const g = host.querySelector('#guide');
+      g.setAttribute('x1',gx); g.setAttribute('x2',gx); g.setAttribute('opacity','.65');
+      let rowsHtml = '';
+      shown.forEach(se=>{
+        if(se.data[i]==null) return;
+        rowsHtml += `<div class="t-row"><span><i style="background:${se.color}"></i><em>${se.name}</em></span><b>${fmt(se.data[i], se.digits)}${opts.unit}</b></div>`;
+      });
+      tip.innerHTML = `<div class="t-month">${YEAR}年${MONTHS[i]}</div>${rowsHtml || '<div class="t-row muted">无数据</div>'}`;
+      tip.classList.add('show');
+      const tw = tip.offsetWidth;
+      tip.style.left = Math.min(Math.max(gx + 14, 4), W - tw - 4) + 'px';
+      tip.style.top = '8px';
+    };
+    host.onmouseleave = ()=>{ tip.classList.remove('show'); const g=host.querySelector('#guide'); if(g) g.setAttribute('opacity','0'); };
+  }
+
+  function renderLegend(){
+    legend.innerHTML = series.map((se,idx)=>
+      `<button class="chip ${se.visible?'on':''}" data-idx="${idx}"><i style="background:${se.color}"></i>${se.name}</button>`
+    ).join('');
+    legend.querySelectorAll('.chip').forEach(btn=>{
+      btn.onclick = ()=>{
+        const se = series[+btn.dataset.idx];
+        if(series.filter(s=>s.visible).length===1 && se.visible) return;
+        se.visible = !se.visible;
+        btn.classList.toggle('on', se.visible);
+        draw();
+      };
+    });
+  }
+
+  renderLegend();
+  draw();
+  charts.push(draw);
+}
+
+/* 构建系列（数据可能来自 data.json，故在启动时构建） */
+let MONTH_SERIES = [], volSeries = [], priceSeries = [];
+function buildSeries(){
+  MONTH_SERIES = DATA.filter(d=>d.vol.some(v=>v!=null));
+
+  volSeries = MONTH_SERIES.map((d,i)=>({
+    name:d.name, color:PALETTE[i%PALETTE.length], data:d.vol,
+    visible:['002714','300498','000876','002157'].includes(d.code),
+    digits:1, width:2
+  }));
+
+  priceSeries = MONTH_SERIES.filter(d=>d.price.some(v=>v!=null)).map((d,i)=>({
+    name:d.name, color:PALETTE[i%PALETTE.length], data:d.price,
+    visible:['002714','300498','000876','605296'].includes(d.code),
+    digits:2, width:2
+  }));
+
+  const pool = DATA.filter(d=>d.price.some(v=>v!=null) && d.vol.some(v=>v!=null));
+  const w = MONTHS.map((_,i)=>{
+    let pv=0, vv=0;
+    pool.forEach(d=>{
+      if(d.price[i]!=null && d.vol[i]!=null){ pv += d.price[i]*d.vol[i]; vv += d.vol[i]; }
+    });
+    return vv ? +(pv/vv).toFixed(2) : null;
+  });
+  priceSeries.push({name:'样本加权均价', color:'#211d18', data:w, visible:true, digits:2, dash:true, width:2});
+}
+
+/* ============ 04 总表 ============ */
+const state = { key:'vol', dir:-1 };
+function rowData(d){
+  const i = MONTHS.length - 1;
+  return {
+    code:d.code, name:d.name, cal:d.cal, note:d.note, period:d.period||'11月',
+    vol:d.vol[i], rev:d.rev[i], price:d.price[i],
+    mom:momOf(d.vol, i), yoy:d.yoy,
+    cumVol:d.cumVol, cumRev:d.cumRev
+  };
+}
+function renderTable(){
+  const q = (document.getElementById('q').value||'').trim().toLowerCase();
+  let rows = DATA.map(rowData);
+  if(q) rows = rows.filter(r=>r.name.toLowerCase().includes(q) || r.code.includes(q));
+  const k = state.key;
+  rows.sort((a,b)=>{
+    const av=a[k], bv=b[k];
+    if(av==null && bv==null) return 0;
+    if(av==null) return 1;
+    if(bv==null) return -1;
+    if(typeof av==='string') return state.dir * av.localeCompare(bv,'zh-CN');
+    return state.dir * (av-bv);
+  });
+  document.getElementById('rowCount').textContent = rows.length;
+  document.getElementById('tbody').innerHTML = rows.map(r=>`
+    <tr data-code="${r.code}">
+      <td>${r.name}${r.period==='10月'?'<span class="muted" title="10月数据">*</span>':''}<small>${r.code} · ${r.period}</small></td>
+      <td>${fmt(r.vol,2)}</td>
+      <td class="${cls(r.mom)}">${pct(r.mom)}</td>
+      <td class="${cls(r.yoy)}">${r.yoy==null?'—':pct(r.yoy)}</td>
+      <td>${fmt(r.rev,2)}</td>
+      <td>${fmt(r.price,2)}</td>
+      <td>${fmt(r.cumVol,1)}</td>
+      <td>${fmt(r.cumRev,2)}</td>
+      <td class="cal">${r.cal}${r.note?' · '+r.note:''}</td>
+    </tr>`).join('');
+
+  document.querySelectorAll('#tbody tr').forEach(tr=>{
+    tr.addEventListener('click', ()=>{
+      const code = tr.dataset.code;
+      if(MONTH_SERIES.some(d=>d.code===code)){
+        selectCompany(code);
+        document.getElementById('detail').scrollIntoView({behavior:'smooth', block:'start'});
+      }
+    });
+  });
+}
+
+function initSort(){
+  document.querySelectorAll('#mainTable thead th[data-key]').forEach(th=>{
+    th.addEventListener('click', ()=>{
+      const key = th.dataset.key;
+      if(state.key===key){ state.dir *= -1; }
+      else { state.key = key; state.dir = (key==='name') ? 1 : -1; }
+      document.querySelectorAll('#mainTable thead th').forEach(x=>x.classList.remove('sorted'));
+      th.classList.add('sorted');
+      th.querySelector('.arrow').textContent = state.dir>0 ? '▲' : '▼';
+      renderTable();
+    });
+  });
+}
+
+/* ============ 05 单企明细 ============ */
+let current = '002714';
+function selectCompany(code){
+  const d = MONTH_SERIES.find(x=>x.code===code);
+  if(!d) return;
+  current = code;
+  document.querySelectorAll('#pills .pill').forEach(p=>p.classList.toggle('on', p.dataset.code===code));
+  document.getElementById('dName').textContent = d.name;
+  document.getElementById('dCode').textContent = d.code;
+  document.getElementById('dCal').textContent = d.cal;
+
+  const sumV = d.vol.reduce((a,b)=>a+(b||0),0);
+  const sumR = d.rev.reduce((a,b)=>a+(b||0),0);
+  const avgP = d.price.filter(v=>v!=null);
+  const best = Math.max(...d.vol.filter(v=>v!=null));
+  const worst = Math.min(...d.vol.filter(v=>v!=null));
+  document.getElementById('dStats').innerHTML = `
+    <div class="dstat"><div class="l">1—11月合计出栏</div><div class="v">${fmt(sumV,1)}<small>万头</small></div></div>
+    <div class="dstat"><div class="l">1—11月合计收入</div><div class="v">${sumR?fmt(sumR,2):'—'}<small>亿元</small></div></div>
+    <div class="dstat"><div class="l">月均出栏</div><div class="v">${fmt(sumV/11,1)}<small>万头</small></div></div>
+    <div class="dstat"><div class="l">月均价区间</div><div class="v">${avgP.length?fmt(Math.min(...avgP),2)+'–'+fmt(Math.max(...avgP),2):'—'}<small>元/kg</small></div></div>
+    <div class="dstat"><div class="l">单月最高 / 最低出栏</div><div class="v">${fmt(best,1)} / ${fmt(worst,1)}<small>万头</small></div></div>`;
+
+  document.getElementById('dBody').innerHTML = MONTHS.map((m,i)=>{
+    const mv = momOf(d.vol,i), mp = momOf(d.price,i);
+    return `<tr>
+      <td>${m}</td>
+      <td>${fmt(d.vol[i],2)}</td>
+      <td>${fmt(d.rev[i],2)}</td>
+      <td>${fmt(d.price[i],2)}</td>
+      <td class="${cls(mv)}">${pct(mv)}</td>
+      <td class="${cls(mp)}">${pct(mp)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function initPills(){
+  document.getElementById('pills').innerHTML = MONTH_SERIES.map(d=>
+    `<button class="pill ${d.code===current?'on':''}" data-code="${d.code}">${d.name}</button>`
+  ).join('');
+  document.querySelectorAll('#pills .pill').forEach(p=>{
+    p.addEventListener('click', ()=>selectCompany(p.dataset.code));
+  });
+}
+
+/* ============ 启动 ============ */
+function applyMeta(meta){
+  if(!meta) return;
+  YEAR = Number(meta.year) || YEAR;
+  const len = Math.max(11, ...DATA.map(d=>Math.max((d.vol||[]).length, (d.price||[]).length)));
+  MONTHS = ALL_MONTHS.slice(0, Math.min(12, len));
+  const market = meta.market || {};
+  const hp = market.spotPrice || market.hogPrice;
+  const isSpot = !!market.spotPrice;
+  const kpiCard = document.getElementById('kpiHogPrice');
+  const kpiLbl = kpiCard && kpiCard.parentElement.querySelector('.kpi-label');
+  if(kpiLbl) kpiLbl.textContent = isSpot ? '全国生猪最新价' : '全国生猪月均价';
+  const indCard = document.getElementById('indHogPrice');
+  const indLbl = indCard && indCard.parentElement.querySelector('.l');
+  if(indLbl) indLbl.textContent = isSpot ? '全国生猪最新价' : '11 月全国生猪均价';
+  if(hp && hp.price!=null){
+    const txt = String(Number(hp.price));
+    document.getElementById('kpiHogPrice').innerHTML = txt + '<span>元/kg</span>';
+    const chg = hp.changePct;
+    const s = (chg==null) ? '' : '环比 <b class="'+(chg>0?'pos':'neg')+'">'+(chg>0?'+':'')+Number(chg).toFixed(2)+'%</b>，';
+    document.getElementById('kpiHogPriceSub').innerHTML = s + '数据日 ' + (hp.date||'—');
+    document.getElementById('indHogPrice').innerHTML = txt + '<small>元/公斤</small>';
+    document.getElementById('indHogPriceSub').innerHTML =
+      '数据日 ' + (hp.date||'—') + (hp.source ? ' · '+hp.source : '') + (hp.stale ? ' · 更新滞后' : '');
+  }
+  if(meta.period){
+    const p = meta.period.split('-');
+    const upd = (meta.updatedAt||'').replace('T',' ').slice(0,16);
+    document.getElementById('asofBox').innerHTML = '数据截止 <b>'+p[0]+'-'+p[1]+'</b><br>更新 '+upd;
+  }
+  document.getElementById('dataStamp').textContent =
+    '数据更新于 ' + (meta.updatedAt||'—').replace('T',' ').slice(0,16) +
+    ' · 当前统计期 ' + (meta.period||'—') +
+    (meta.sourceNote ? ' · '+meta.sourceNote : '');
+}
+
+function relabel(){
+  const last = MONTHS[MONTHS.length-1];
+  const rankH = document.querySelector('#rank h2');
+  if(rankH) rankH.textContent = `${last}出栏量排行`;
+  const tblH = document.querySelector('#table h2');
+  if(tblH) tblH.textContent = `${last}企业经营数据总表`;
+  const th = document.querySelector('#mainTable th[data-key="vol"]');
+  if(th) th.innerHTML = `${last}出栏<span class="arrow">▲▼</span>`;
+}
+
+function start(){
+  buildSeries();
+  relabel();
+  renderBars();
+  lineChart({
+    host:'volChart', legend:'volLegend', series:volSeries,
+    yMin:0, yMax:800, ticks:[0,200,400,600,800], unit:'万头', height:360,
+    label:'月度出栏量走势'
+  });
+  lineChart({
+    host:'priceChart', legend:'priceLegend', series:priceSeries,
+    yMin:8, yMax:13.5, ticks:[8,9,10,11,12,13], unit:' 元/kg', height:360,
+    label:'月度销售均价走势'
+  });
+  initSort();
+  renderTable();
+  document.getElementById('q').addEventListener('input', renderTable);
+  initPills();
+  selectCompany('002714');
+}
+
+(async function boot(){
+  try{
+    const res = await fetch('data.json', {cache:'no-store'});
+    if(res.ok){
+      const meta = await res.json();
+      if(Array.isArray(meta.companies) && meta.companies.length) DATA = meta.companies;
+      applyMeta(meta);
+    }
+  }catch(e){ /* file:// 直接打开时使用内嵌数据 */ }
+  start();
+})();
+
+let t;
+window.addEventListener('resize', ()=>{
+  clearTimeout(t);
+  t = setTimeout(()=>charts.forEach(f=>f()), 140);
+});
+</script>
+</body>
+</html>

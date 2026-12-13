@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">猪指标</string>
+    <string name="offline_title">网络不可用</string>
+    <string name="offline_hint">请检查网络或稍后重试\n已缓存的页面仍可通过下拉刷新重新加载</string>
+    <string name="retry">重试</string>
+</resources>
