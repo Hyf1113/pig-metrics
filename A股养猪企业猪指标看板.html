@@ -88,6 +88,8 @@
   @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
   /* ---------- price alert ---------- */
+  .alert-stack{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+  .alert-stack .alert-card{margin-top:0}
   .alert-card{
     margin-top:14px;border:1px solid var(--line);border-radius:16px;background:var(--surface);
     padding:16px 20px;box-shadow:var(--shadow);display:flex;align-items:center;gap:20px;flex-wrap:wrap;
@@ -249,6 +251,29 @@
   }
   .callout b{color:var(--ink)}
 
+  /* ---------- summaries ---------- */
+  .sum-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  .sum-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:20px 20px 18px;box-shadow:var(--shadow);
+  }
+  .sum-tag{font-size:11px;letter-spacing:1.4px;color:var(--accent);font-weight:700;text-transform:uppercase}
+  .sum-card h3{margin:4px 0 12px;font-family:"Noto Serif SC","Songti SC",serif;font-size:19px;letter-spacing:-.2px}
+  .sum-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .sum-metrics .m .l{font-size:11px;color:var(--muted)}
+  .sum-metrics .m .v{font-size:18px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums;letter-spacing:-.3px}
+  .sum-metrics .m .v small{font-size:11px;color:var(--muted);font-weight:500;margin-left:2px}
+  .sum-text{font-size:13px;color:#4a4036;line-height:1.8}
+  .sum-text p{margin:0 0 6px}
+  .sum-text p:last-child{margin-bottom:0}
+  .sum-text b{color:var(--ink);font-weight:600}
+  .sum-table{width:100%;border-collapse:collapse;font-size:12px;margin:2px 0 10px}
+  .sum-table th{text-align:right;color:var(--muted);font-weight:600;padding:4px 0;border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+  .sum-table th:first-child,.sum-table td:first-child{text-align:left}
+  .sum-table td{text-align:right;padding:5px 0;border-bottom:1px dashed #efe8dc;font-variant-numeric:tabular-nums}
+  .sum-table tr:last-child td{border-bottom:0}
+  .sum-note{font-size:11.5px;color:var(--muted);margin-top:8px;line-height:1.6}
+
   /* ---------- sources ---------- */
   footer{border-top:1px solid var(--line);margin-top:20px;padding:30px 0 60px;color:var(--muted);font-size:12.5px}
   .src-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 24px;margin-top:10px}
@@ -262,6 +287,7 @@
     .ind-grid{grid-template-columns:repeat(2,1fr)}
     .ind-card.wide{grid-column:span 2}
     .src-grid{grid-template-columns:repeat(2,1fr)}
+    .sum-grid{grid-template-columns:1fr}
   }
   @media (max-width:680px){
     .container{padding:0 16px}
@@ -299,6 +325,7 @@
       <a href="#price">月度价格</a>
       <a href="#table">企业总表</a>
       <a href="#detail">单企明细</a>
+      <a href="#summary">智能总结</a>
       <a href="#industry">行业背景</a>
     </nav>
     <div class="asof" id="asofBox">数据截止 <b>2026-11-30</b><br>公告披露至 12-11</div>
@@ -343,7 +370,10 @@
       </div>
     </div>
 
-    <div class="alert-card" id="priceAlert" aria-live="polite"></div>
+    <div class="alert-stack">
+      <div class="alert-card" id="priceAlert" aria-live="polite"></div>
+      <div class="alert-card" id="trendAlert" aria-live="polite"></div>
+    </div>
   </header>
 
   <!-- 01 排行 -->
@@ -439,9 +469,23 @@
     </div>
   </section>
 
-  <!-- 06 行业 -->
+  <!-- 06 智能总结 -->
+  <section id="summary">
+    <div class="sec-head"><span class="sec-num">06</span><h2>月度 / 季度 / 年度总结</h2></div>
+    <p class="sec-desc">
+      由页面根据最新披露数据自动计算并生成结论：月度看当月总量与量价分化，季度看环比动能，年度看累计与价格中枢。
+      随月度简报和每日猪价更新自动重算。
+    </p>
+    <div class="sum-grid">
+      <div class="sum-card" id="sumMonth"></div>
+      <div class="sum-card" id="sumQuarter"></div>
+      <div class="sum-card" id="sumYear"></div>
+    </div>
+  </section>
+
+  <!-- 07 行业 -->
   <section id="industry">
-    <div class="sec-head"><span class="sec-num">06</span><h2>行业供需与价格背景</h2></div>
+    <div class="sec-head"><span class="sec-num">07</span><h2>行业供需与价格背景</h2></div>
     <p class="sec-desc">企业月报之外，产能、存栏与行业均价决定了周期位置。</p>
     <div class="ind-grid">
       <div class="ind-card">
@@ -894,44 +938,115 @@ function initPills(){
 
 /* ============ 启动 ============ */
 let ALERT_THRESHOLDS = [9, 10];
+let META = null;
 
 function renderAlert(meta, hp){
   const host = document.getElementById('priceAlert');
   if(!host) return;
-  const thresholds = (meta.alerts && Array.isArray(meta.alerts.priceThresholds) && meta.alerts.priceThresholds.length)
-    ? meta.alerts.priceThresholds.slice().sort((a,b)=>a-b) : [9, 10];
-  ALERT_THRESHOLDS = thresholds;
-  if(!hp || hp.price==null){ host.innerHTML = ''; return; }
+  if(!hp || hp.price==null){ host.innerHTML = ''; ALERT_THRESHOLDS = []; return; }
   const price = Number(hp.price);
-  const hit = thresholds.filter(t=>price > t);
-  const top = hit.length ? hit[hit.length-1] : null;
-  const level = top==null ? '' : (top >= Math.max(...thresholds) ? 'severe' : 'triggered');
-  let msg;
-  if(top==null){
-    const next = thresholds.find(t=>price <= t);
-    msg = `当前猪价低于预警线（距 ${next} 元还差 ${fmt(next - price, 2)} 元）`;
-  } else {
-    msg = `猪价已高于 ${top} 元/公斤` + (hit.length > 1 ? `，同时突破 ${hit.join(' / ')} 元预警线` : '');
+  // 整数关口随价格动态定位：当前所在关口与下一关口
+  const low = Math.floor(price);
+  const high = Math.ceil(price) === low ? low + 1 : Math.ceil(price);
+  const levels = Array.from(new Set([low, high])).filter(t => t > 0);
+  ALERT_THRESHOLDS = levels;
+
+  // 若当日价格刚刚跨越整数位，单独标记
+  const prev = hp.prev != null ? Number(hp.prev) : null;
+  let crossed = null;
+  if(prev != null){
+    for(const t of levels){ if(prev <= t && price > t) crossed = t; }
   }
-  const rules = thresholds.map(t=>{
+
+  const level = crossed != null ? 'severe' : (price > low ? 'triggered' : '');
+  let msg;
+  if(crossed != null){
+    msg = `刚刚突破 ${crossed} 元整数关口（前值 ${fmt(prev,2)} → 现价 ${fmt(price,2)}）`;
+  } else if(price === low){
+    msg = `位于 ${low} 元整数关口，下一关口 ${high} 元（差 ${fmt(high - price, 2)} 元）`;
+  } else {
+    msg = `已站上 ${low} 元整数关口，距 ${high} 元关口还差 ${fmt(high - price, 2)} 元`;
+  }
+  const rules = levels.map(t=>{
     const isHit = price > t;
+    const isEven = Math.abs(price - t) < 1e-9;
+    const status = isHit ? '已触发' : (isEven ? '持平关口' : `未触发 · 差 ${fmt(t - price, 2)} 元`);
     return `<div class="alert-rule ${isHit?'hit':'idle'}">
       <div class="r">高于 ${t} 元/公斤</div>
-      <div class="s">${isHit ? '已触发' : `未触发 · 差 ${fmt(t - price, 2)} 元`}</div>
+      <div class="s">${status}</div>
     </div>`;
   }).join('');
   host.className = 'alert-card ' + level;
   host.innerHTML = `
     <div class="alert-main">
-      <div class="alert-kicker">${level ? '⚠ 猪价预警' : '猪价预警'}</div>
+      <div class="alert-kicker">${level ? '⚠ 整数关口预警' : '整数关口预警'}</div>
       <div class="alert-msg">${msg}</div>
       <div class="alert-sub">全国生猪最新价 ${price} 元/公斤 · ${hp.date||'—'}${hp.source?' · '+hp.source:''}${hp.stale?' · 数据更新滞后':''}</div>
     </div>
     <div class="alert-rules">${rules}</div>`;
 }
 
+function renderTrendAlert(){
+  const host = document.getElementById('trendAlert');
+  if(!host) return;
+  const wSeries = priceSeries.find(s=>s.dash);
+  const w = wSeries ? wSeries.data : [];
+  let end = -1;
+  for(let i=MONTHS.length-1;i>=0;i--) if(w[i]!=null){ end = i; break; }
+  if(end < 1){
+    host.innerHTML = '';
+    return;
+  }
+  let dir = 0, streak = 0;
+  for(let i=end;i>0;i--){
+    if(w[i]==null || w[i-1]==null) break;
+    const diff = w[i] - w[i-1];
+    if(Math.abs(diff) < 1e-9) break;
+    const d = diff > 0 ? 1 : -1;
+    if(dir === 0){ dir = d; streak = 1; }
+    else if(d === dir){ streak++; }
+    else break;
+  }
+  const minMonths = Math.max(2, Number((META && META.alerts && META.alerts.trendMonths) || 3));
+  const needChanges = minMonths - 1;
+  const start = end - streak;
+  const startVal = w[start], endVal = w[end];
+  const cum = startVal ? (endVal / startVal - 1) * 100 : null;
+  const triggered = streak >= needChanges;
+  const trendWord = dir > 0 ? '上涨' : '下跌';
+  const level = triggered ? (dir < 0 ? 'severe' : 'triggered') : '';
+
+  let msg, sub;
+  if(triggered){
+    msg = `${trendWord}预警：样本加权均价已连续 ${streak} 个月${trendWord}（${MONTHS[start]} ${fmt(startVal,2)} → ${MONTHS[end]} ${fmt(endVal,2)}，累计 ${pct(cum)}）`;
+    sub = `基于 ${wSeries.name} · 连续${trendWord}月数达到 ${minMonths} 个月阈值`;
+  } else {
+    const lastChg = (w[end]!=null && w[end-1]!=null) ? (w[end]/w[end-1]-1)*100 : null;
+    msg = `近 ${Math.min(MONTHS.length, minMonths)} 个月价格未形成连续${trendWord === '上涨' ? '上涨' : '下跌'}趋势`;
+    sub = `最新月度均价 ${fmt(endVal,2)} 元/公斤，环比 ${pct(lastChg)}；连续同向变动 ${streak} 个月，阈值 ${needChanges} 个月`;
+  }
+  const rules = `
+    <div class="alert-rule ${triggered?'hit':'idle'}">
+      <div class="r">${triggered ? `连续${trendWord}` : '当前连续同向'}</div>
+      <div class="s">${streak} 个月（阈值 ${needChanges} 个月）</div>
+    </div>
+    <div class="alert-rule ${triggered?'hit':'idle'}">
+      <div class="r">区间累计${triggered ? trendWord : '变动'}</div>
+      <div class="s">${pct(cum)}</div>
+    </div>`;
+  host.className = 'alert-card ' + level;
+  host.innerHTML = `
+    <div class="alert-main">
+      <div class="alert-kicker">${triggered ? (dir > 0 ? '▲ 上涨趋势预警' : '▼ 下跌趋势预警') : '趋势预警'}</div>
+      <div class="alert-msg">${msg}</div>
+      <div class="alert-sub">${sub}</div>
+    </div>
+    <div class="alert-rules">${rules}</div>`;
+}
+
 function applyMeta(meta){
   if(!meta) return;
+  META = meta;
   YEAR = Number(meta.year) || YEAR;
   const periodMonth = Number((meta.period||'').split('-')[1]) || 11;
   MONTHS = ALL_MONTHS.slice(0, Math.max(1, Math.min(12, periodMonth)));
@@ -964,6 +1079,117 @@ function applyMeta(meta){
     '数据更新于 ' + (meta.updatedAt||'—').replace('T',' ').slice(0,16) +
     ' · 当前统计期 ' + (meta.period||'—') +
     (meta.sourceNote ? ' · '+meta.sourceNote : '');
+}
+
+function renderSummaries(){
+  const n = MONTHS.length;
+  const last = n - 1;
+  const lastLabel = MONTHS[last];
+  const completeVol = DATA.filter(d => d.vol.length >= n && d.vol.slice(0, n).every(v => v != null));
+  const completeRev = completeVol.filter(d => d.rev.length >= n && d.rev.slice(0, n).every(v => v != null));
+  const completePrice = completeVol.filter(d => d.price.length >= n && d.price.slice(0, n).every(v => v != null));
+  const wSeries = (priceSeries.find(s => s.dash) || {}).data || [];
+  const validMonths = [];
+  for(let i = 0; i < n; i++) if(wSeries[i] != null) validMonths.push(i);
+
+  /* ---------- 月度 ---------- */
+  const monthCos = DATA.filter(d => d.vol[last] != null && !d.period);
+  const mVol = monthCos.reduce((a, d) => a + d.vol[last], 0);
+  const revCos = monthCos.filter(d => d.rev[last] != null);
+  const mRev = revCos.reduce((a, d) => a + d.rev[last], 0);
+  const wNow = wSeries[last];
+  const wPrev = last > 0 ? wSeries[last - 1] : null;
+  const wMom = (wNow != null && wPrev) ? (wNow / wPrev - 1) * 100 : null;
+  const yoyUp = monthCos.filter(d => d.yoy > 0).length;
+  const yoyDown = monthCos.filter(d => d.yoy < 0).length;
+  const momList = monthCos
+    .filter(d => last > 0 && d.vol[last - 1] != null)
+    .map(d => ({ name: d.name, v: (d.vol[last] / d.vol[last - 1] - 1) * 100 }))
+    .filter(x => isFinite(x.v))
+    .sort((a, b) => b.v - a.v);
+  const best = momList[0];
+  const worst = momList[momList.length - 1];
+
+  document.getElementById('sumMonth').innerHTML = `
+    <div class="sum-tag">MONTHLY · ${YEAR}年${lastLabel}</div>
+    <h3>月度总结</h3>
+    <div class="sum-metrics">
+      <div class="m"><div class="l">披露企业出栏合计</div><div class="v">${fmt(mVol, 1)}<small>万头</small></div></div>
+      <div class="m"><div class="l">披露企业收入合计</div><div class="v">${mRev ? fmt(mRev, 2) : '—'}<small>亿元</small></div></div>
+      <div class="m"><div class="l">样本加权均价</div><div class="v">${fmt(wNow, 2)}<small>元/kg</small></div></div>
+    </div>
+    <div class="sum-text">
+      <p>${lastLabel}共 <b>${monthCos.length}</b> 家企业披露销量，合计出栏 <b>${fmt(mVol, 1)}</b> 万头；${revCos.length} 家披露收入，合计 <b>${mRev ? fmt(mRev, 2) : '—'}</b> 亿元。出栏同比 <b>${yoyUp}</b> 家增长、<b>${yoyDown}</b> 家下降。</p>
+      <p>样本加权均价 <b>${fmt(wNow, 2)}</b> 元/公斤，环比 <b class="${cls(wMom)}">${pct(wMom)}</b>${wMom == null ? '' : (wMom < 0 ? '，价格延续下行' : '，价格环比回升')}。</p>
+      <p>出栏环比增幅最大的是 <b>${best ? best.name : '—'}</b>（${best ? pct(best.v) : '—'}），降幅最大的是 <b>${worst ? worst.name : '—'}</b>（${worst ? pct(worst.v) : '—'}）。</p>
+    </div>`;
+
+  /* ---------- 季度 ---------- */
+  const qCount = Math.ceil(n / 3);
+  const qRows = [];
+  for(let q = 0; q < qCount; q++){
+    const a = q * 3, b = Math.min(q * 3 + 3, n), mcnt = b - a;
+    const qVol = completeVol.reduce((s, d) => { for(let i = a; i < b; i++) s += d.vol[i]; return s; }, 0);
+    const qRev = completeRev.reduce((s, d) => { for(let i = a; i < b; i++) s += d.rev[i]; return s; }, 0);
+    let pv = 0, vv = 0;
+    completePrice.forEach(d => { for(let i = a; i < b; i++){ pv += d.vol[i] * d.price[i]; vv += d.vol[i]; } });
+    qRows.push({ q: q + 1, a, b, mcnt, vol: qVol, rev: qRev, avg: qVol / mcnt, price: vv ? pv / vv : null });
+  }
+  const curQ = qRows[qRows.length - 1];
+  const prevQ = qRows.length > 1 ? qRows[qRows.length - 2] : null;
+  const qQoq = (prevQ && curQ.avg != null && prevQ.avg) ? (curQ.avg / prevQ.avg - 1) * 100 : null;
+  const qPriceQoq = (prevQ && curQ.price && prevQ.price) ? (curQ.price / prevQ.price - 1) * 100 : null;
+  const qTable = qRows.map(r => {
+    const partial = r.mcnt < 3;
+    return `<tr>
+      <td>Q${r.q}${partial ? ' <span class="muted">*</span>' : ''}</td>
+      <td>${fmt(r.vol, 1)}</td>
+      <td>${r.rev ? fmt(r.rev, 2) : '—'}</td>
+      <td>${fmt(r.price, 2)}</td>
+    </tr>`;
+  }).join('');
+  const curRange = curQ.mcnt > 1 ? `${MONTHS[curQ.a]}—${MONTHS[curQ.b - 1]}` : MONTHS[curQ.a];
+  document.getElementById('sumQuarter').innerHTML = `
+    <div class="sum-tag">QUARTERLY · 截至${lastLabel}</div>
+    <h3>季度总结</h3>
+    <table class="sum-table">
+      <thead><tr><th>季度</th><th>出栏(万头)</th><th>收入(亿元)</th><th>均价(元/kg)</th></tr></thead>
+      <tbody>${qTable}</tbody>
+    </table>
+    <div class="sum-text">
+      <p>${YEAR}年 Q${curQ.q}（${curRange}，${curQ.mcnt} 个月）完整样本月均出栏 <b>${fmt(curQ.avg, 1)}</b> 万头，较上一季度月均 <b class="${cls(qQoq)}">${pct(qQoq)}</b>；季度加权均价 <b>${fmt(curQ.price, 2)}</b> 元/公斤，环比 <b class="${cls(qPriceQoq)}">${pct(qPriceQoq)}</b>。</p>
+      <p>${qQoq == null ? '季度对比数据尚不足。' : (qQoq < 0 ? '供给端边际收缩，出栏节奏有所放缓。' : '供给端仍在扩张，出栏压力未减。')}${qPriceQoq == null ? '' : (qPriceQoq < 0 ? '价格中枢继续下移，盈利承压。' : '价格中枢有所抬升，亏损收窄。')}</p>
+    </div>
+    <div class="sum-note">* 当季尚未结束；出栏/收入为 1—${n}月数据完整的 ${completeVol.length} 家样本企业（收入 ${completeRev.length} 家，价格 ${completePrice.length} 家）。</div>`;
+
+  /* ---------- 年度 ---------- */
+  const yVol = completeVol.reduce((s, d) => s + d.vol.slice(0, n).reduce((a, b) => a + b, 0), 0);
+  const yRev = completeRev.reduce((s, d) => s + d.rev.slice(0, n).reduce((a, b) => a + b, 0), 0);
+  let pv = 0, vv = 0;
+  completePrice.forEach(d => { for(let i = 0; i < n; i++){ pv += d.vol[i] * d.price[i]; vv += d.vol[i]; } });
+  const yPrice = vv ? pv / vv : null;
+  let hi = null, lo = null;
+  validMonths.forEach(i => {
+    if(hi == null || wSeries[i] > hi.v) hi = { m: MONTHS[i], v: wSeries[i] };
+    if(lo == null || wSeries[i] < lo.v) lo = { m: MONTHS[i], v: wSeries[i] };
+  });
+  const fIdx = validMonths[0], lIdx = validMonths[validMonths.length - 1];
+  const wChg = (fIdx != null && lIdx != null && fIdx < lIdx) ? (wSeries[lIdx] / wSeries[fIdx] - 1) * 100 : null;
+  const spanLabel = n > 1 ? `1—${n}月` : lastLabel;
+  document.getElementById('sumYear').innerHTML = `
+    <div class="sum-tag">ANNUAL · ${YEAR}年${spanLabel}</div>
+    <h3>年度总结（年初至今）</h3>
+    <div class="sum-metrics">
+      <div class="m"><div class="l">累计出栏</div><div class="v">${fmt(yVol, 1)}<small>万头</small></div></div>
+      <div class="m"><div class="l">累计收入</div><div class="v">${yRev ? fmt(yRev, 2) : '—'}<small>亿元</small></div></div>
+      <div class="m"><div class="l">加权均价</div><div class="v">${fmt(yPrice, 2)}<small>元/kg</small></div></div>
+    </div>
+    <div class="sum-text">
+      <p>${YEAR}年${spanLabel}，${completeVol.length} 家完整样本企业累计出栏 <b>${fmt(yVol, 1)}</b> 万头，月均 ${fmt(yVol / n, 1)} 万头；${completeRev.length} 家累计收入 <b>${yRev ? fmt(yRev, 2) : '—'}</b> 亿元。</p>
+      <p>样本加权均价均值 <b>${fmt(yPrice, 2)}</b> 元/公斤；最高 ${hi ? hi.m + ' ' + fmt(hi.v, 2) : '—'} 元，最低 ${lo ? lo.m + ' ' + fmt(lo.v, 2) : '—'} 元；${fIdx != null ? MONTHS[fIdx] + '至' + MONTHS[lIdx] : ''}累计 <b class="${cls(wChg)}">${pct(wChg)}</b>。</p>
+      <p>最新季度月均出栏较上季 <b class="${cls(qQoq)}">${pct(qQoq)}</b>，${qQoq == null ? '趋势待观察' : (qQoq < 0 ? '产能去化开始体现在出栏端' : '出栏仍处扩张阶段')}；价格处于 ${lo ? fmt(lo.v, 2) : '—'} 元附近，${(lo && wSeries[lIdx] <= lo.v + 0.05) ? '接近年内低位' : '较年内低位有所修复'}。</p>
+    </div>
+    <div class="sum-note">统计口径：完整样本企业 ${completeVol.length} 家（1—${n}月数据齐全）；不同公司披露口径略有差异，总量为样本合计而非全行业。</div>`;
 }
 
 function renderKpis(){
@@ -1006,6 +1232,8 @@ function relabel(){
 function start(){
   buildSeries();
   relabel();
+  renderTrendAlert();
+  renderSummaries();
   renderBars();
   lineChart({
     host:'volChart', legend:'volLegend', series:volSeries,
@@ -1040,7 +1268,7 @@ function start(){
     applyMeta({
       period:'2026-11', updatedAt:'',
       market:{ hogPrice:{date:'2026-11-30', price:9.2, unit:'元/公斤', source:'内嵌数据'} },
-      alerts:{ priceThresholds:[9,10], unit:'元/公斤' }
+      alerts:{ trendMonths:3, unit:'元/公斤' }
     });
   }
   start();

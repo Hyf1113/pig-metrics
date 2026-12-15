@@ -1135,10 +1135,7 @@
     }
   ],
   "alerts": {
-    "priceThresholds": [
-      9,
-      10
-    ],
-    "unit": "元/公斤"
+    "unit": "元/公斤",
+    "trendMonths": 3
   }
 }

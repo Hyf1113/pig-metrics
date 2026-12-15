@@ -494,8 +494,11 @@ def main() -> int:
     else:
         print("[warn] 未获取到新的猪价，保留原值")
 
-    # 默认预警阈值：高于 9 元 / 10 元
-    data.setdefault("alerts", {"priceThresholds": [9, 10], "unit": "元/公斤"})
+    # 预警配置：整数关口由页面按最新价动态定位，趋势预警看连续 trendMonths 个月
+    alerts = data.setdefault("alerts", {})
+    alerts.pop("priceThresholds", None)
+    alerts.setdefault("trendMonths", 3)
+    alerts.setdefault("unit", "元/公斤")
 
     data["updatedAt"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="minutes")
     data["announcements"] = announcements[:30]
