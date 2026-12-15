@@ -159,6 +159,8 @@ def parse_monthly_table(text: str) -> dict[int, dict[int, tuple[float, float, fl
         if len(nums) != 5:
             continue
         vol, cumvol, rev, cumrev, price = nums
+        price = round(price, 2)
+        nums[4] = price
         if not (1 <= month <= 12 and 0 < vol < 1e5 and 0 < rev < 1e4 and 1 < price < 100):
             continue
         if cumvol + 0.05 < vol or cumrev + 0.05 < rev:
@@ -367,6 +369,166 @@ def fetch_price() -> dict | None:
     return fetch_cvonet_price() or fetch_soozhu_price()
 
 
+def fetch_cvonet_kind(title_kw: str, row_label: str) -> dict | None:
+    """抓取现代畜牧网其它品种每日价格日报（肉牛/肉羊等）。"""
+    today = dt.date.today()
+    try:
+        html = decode(http_get(CVONET_LIST))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] cvonet 列表抓取失败: {exc}")
+        return None
+    links = re.findall(
+        r'href="(/price/detail/\d+\.html)"[^>]*>\s*(20\d{2})年(\d{1,2})月(\d{1,2})日[^<]{0,12}?'
+        + re.escape(title_kw), html)
+    best = None
+    for href, y, mo, d in links:
+        try:
+            day = dt.date(int(y), int(mo), int(d))
+        except ValueError:
+            continue
+        if day <= today and (today - day).days <= 10:
+            if best is None or day > best[0]:
+                best = (day, href)
+    if not best:
+        return None
+    day, href = best
+    try:
+        detail = clean(re.sub(r"<[^>]+>", " ", decode(http_get("http://www.cvonet.com" + href))))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] cvonet 日报抓取失败: {exc}")
+        return None
+    m = re.search(
+        re.escape(row_label) + r"\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([+-]?[0-9.]+)",
+        detail)
+    if not m:
+        return None
+    low, high, avg, prev = (float(m.group(i)) for i in range(1, 5))
+    change = float(m.group(5))
+    return {
+        "date": day.isoformat(),
+        "price": avg,
+        "low": low,
+        "high": high,
+        "prev": prev,
+        "change": change,
+        "changePct": round((avg / prev - 1) * 100, 2) if prev else None,
+        "unit": "元/公斤",
+        "source": "现代畜牧网",
+        "stale": (today - day).days > 3,
+    }
+
+
+# ---------------------------------------------------------------- 牛羊鸡
+
+CHICKEN_SLICES = {
+    "300498": ("鸡产品销售情况", ("肉猪销售情况", "二、")),
+    "300761": ("肉鸡销售情况汇总", ("肉猪销售情况汇总", "（二）")),
+    "002982": ("销售情况汇总", ("三、特别提示",)),
+}
+
+
+def parse_chicken_brief(code: str, text: str) -> dict[int, dict[int, tuple[float, float, float]]]:
+    t = clean(text)
+    start, ends = CHICKEN_SLICES.get(code, ("", ()))
+    if start:
+        a = t.find(start)
+        if a < 0:
+            a = 0
+        cand = [t.find(k, a + 5) for k in ends]
+        cand = [x for x in cand if x > 0]
+        b = min(cand) if cand else len(t)
+        t = t[a:b]
+    t = re.sub(r"[\u4e00-\u9fa5]{2,20}股份有限公司", " ", t)
+    return parse_monthly_table(t)
+
+
+def update_species(data: dict, all_announcements: list[dict]) -> None:
+    """更新牛/羊/鸡分类：日度行业价 + 鸡/牛公司月度简报。"""
+    cats = data.get("categories") or {}
+    year = str(data.get("year") or "2026")
+
+    # 牛、羊日度价格
+    for key, kw, row in (
+        ("cattle", "肉牛市场价格日报", "活牛（元/公斤）"),
+        ("sheep", "肉羊市场价格日报", "活羊（元/公斤）"),
+    ):
+        cat = cats.get(key)
+        if not cat:
+            continue
+        spot = fetch_cvonet_kind(kw, row)
+        if spot:
+            cat.setdefault("market", {})["spotPrice"] = spot
+            print(f"[info] {cat['name']}价 {spot['date']} {spot['price']} 元/公斤")
+
+    # 鸡：温氏/立华/湘佳 最新销售简报（含全年月度表）
+    chicken = cats.get("chicken")
+    if chicken:
+        by_code = {c["code"]: c for c in chicken.get("companies", [])}
+        for ann in sorted(all_announcements, key=lambda x: x.get("date", "")):
+            code = ann["code"]
+            if code not in by_code:
+                continue
+            title = ann["title"]
+            if not any(k in title for k in ("销售", "主产品")):
+                continue
+            try:
+                text = pdf_text(ann["url"])
+                tb = parse_chicken_brief(code, text)
+                rows = tb.get(int(year), {})
+                if not rows:
+                    continue
+                company = by_code[code]
+                max_m = max(rows)
+                ensure_len(company, max_m)
+                for mo, (v, r, p) in rows.items():
+                    company["vol"][mo - 1] = v
+                    company["rev"][mo - 1] = r
+                    company["price"][mo - 1] = p
+                m = re.search(r"同比变动分别为([+-]?[\d.]+)%", clean(text))
+                if m:
+                    company["yoy"] = float(m.group(1))
+                vols = company["vol"]
+                if all(v is not None for v in vols):
+                    company["cumVol"] = round(sum(vols), 2)
+                revs = company["rev"]
+                if all(r is not None for r in revs):
+                    company["cumRev"] = round(sum(revs), 2)
+                print(f"  ✓ 鸡 {company['name']} {title} -> 最新月 vol={company['vol'][max_m-1]}")
+            except Exception as exc:  # noqa: BLE001
+                print(f"  ! 鸡 {ann['name']} {title} 解析失败: {exc}")
+
+    # 牛：天山生物月度活畜简报
+    cattle = cats.get("cattle")
+    if cattle:
+        ts = next((c for c in cattle.get("companies", []) if c["code"] == "300313"), None)
+        if ts:
+            latest = None
+            for ann in sorted(all_announcements, key=lambda x: x.get("date", "")):
+                if ann["code"] == "300313" and "活畜销售" in ann["title"]:
+                    latest = ann
+            if latest:
+                try:
+                    t = clean(pdf_text(latest["url"]))
+                    m = re.search(
+                        r"销售活畜\s*([0-9,]+)\s*头[^0-9]*?销售收入\s*([0-9,\.]+)\s*万元", t)
+                    ym = re.search(r"(20\d{2})\s*年\s*(\d{1,2})\s*月", latest["title"] + t)
+                    if m and ym and ym.group(1) == year:
+                        mo = int(ym.group(2))
+                        ensure_len(ts, mo)
+                        ts["vol"][mo - 1] = float(m.group(1).replace(",", ""))
+                        ts["rev"][mo - 1] = float(m.group(2).replace(",", ""))
+                        ym2 = re.search(r"销量同比(减少|增加)([\d.]+)%", t)
+                        if ym2:
+                            ts["yoy"] = (-1 if ym2.group(1) == "减少" else 1) * float(ym2.group(2))
+                        vols = [v for v in ts["vol"] if v is not None]
+                        revs = [r for r in ts["rev"] if r is not None]
+                        ts["cumVol"] = round(sum(vols), 0)
+                        ts["cumRev"] = round(sum(revs), 2)
+                        print(f"  ✓ 牛 天山生物 {latest['title']} -> vol={ts['vol'][mo-1]} 头")
+                except Exception as exc:  # noqa: BLE001
+                    print(f"  ! 牛 天山生物解析失败: {exc}")
+
+
 # ---------------------------------------------------------------- 写回
 
 def ensure_len(company: dict, length: int) -> None:
@@ -452,12 +614,28 @@ def main() -> int:
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
-    data = json.loads(DATA_FILE.read_text("utf-8"))
+    raw = json.loads(DATA_FILE.read_text("utf-8"))
+    categories = raw.get("categories") or {}
+    if categories:
+        pig_cat = categories.get("pig") or {}
+        data = {
+            "year": raw.get("year"), "period": raw.get("period"),
+            "updatedAt": raw.get("updatedAt"), "sourceNote": raw.get("sourceNote"),
+            "alerts": raw.get("alerts") or {},
+            "market": pig_cat.get("market") or {},
+            "companies": pig_cat.get("companies") or [],
+            "announcements": pig_cat.get("announcements") or [],
+            "categories": categories,
+        }
+    else:
+        data = raw
+
     end = dt.date.today()
     begin = end - dt.timedelta(days=args.days)
     print(f"[info] 检索 {begin} ~ {end} 的销售简报")
 
-    announcements = search_announcements(begin, end)
+    all_announcements = search_announcements(begin, end)
+    announcements = all_announcements
     known = {c["code"] for c in data["companies"]}
     announcements = [
         a for a in announcements
@@ -503,11 +681,35 @@ def main() -> int:
     data["updatedAt"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="minutes")
     data["announcements"] = announcements[:30]
 
+    # 组装 v2 多品类结构
+    cats = data.pop("categories", {}) or {}
+    pig_cat = cats.get("pig") or {
+        "id": "pig", "name": "猪", "en": "PIG",
+        "volUnit": "万头", "revUnit": "亿元", "priceUnit": "元/公斤", "verb": "出栏",
+        "coverageNote": "", "lede": "",
+    }
+    pig_cat.update({
+        "market": data.get("market", {}),
+        "companies": data["companies"],
+        "announcements": data["announcements"],
+    })
+    cats["pig"] = pig_cat
+    out = {
+        "schemaVersion": 3,
+        "year": data.get("year"),
+        "period": data.get("period"),
+        "updatedAt": data["updatedAt"],
+        "sourceNote": data.get("sourceNote", ""),
+        "alerts": data.get("alerts", {}),
+        "categories": cats,
+    }
+    update_species(out, all_announcements)
+
     if args.dry_run:
         print(f"[dry-run] 解析成功 {parsed} 条，未写回文件")
         return 0
 
-    DATA_FILE.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    DATA_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=2) + "\n", "utf-8")
     print(f"[done] 已写入 {DATA_FILE}")
     return 0
 
