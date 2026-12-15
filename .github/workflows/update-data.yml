@@ -2,8 +2,8 @@ name: 更新猪指标数据
 
 on:
   schedule:
-    # 每天 08:30（北京时间）运行
-    - cron: "30 0 * * *"
+    # 每天 11:00（北京时间）运行，此时当日生猪报价日报已发布
+    - cron: "0 3 * * *"
   workflow_dispatch:
 
 permissions:

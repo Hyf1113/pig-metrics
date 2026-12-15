@@ -32,6 +32,7 @@ CACHE_DIR = Path(tempfile.gettempdir()) / "pig_brief_cache"
 CNINFO_QUERY = "http://www.cninfo.com.cn/new/hisAnnouncement/query"
 CNINFO_STATIC = "https://static.cninfo.com.cn/"
 PRICE_PAGE = "https://www.soozhu.com/"
+CVONET_LIST = "http://www.cvonet.com/price/"
 
 UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
       "(KHTML, like Gecko) Chrome/120.0 Safari/537.36")
@@ -140,6 +141,52 @@ def search_float(pattern: str, text: str) -> tuple[float | None, int]:
         return None, -1
 
 
+def parse_monthly_table(text: str) -> dict[int, dict[int, tuple[float, float, float]]]:
+    """解析“当月 累计”成对出现的月度表格，并用累计列校验，防止列序误读。
+
+    形如：2026年10 月 27.77 347.96 3.92 47.69 10.11
+    → 当月销量、累计销量、当月收入、累计收入、当月均价。
+    """
+    # PDF 表格行常被拼成“12.712026年2月”，在年份前补空格便于切分
+    norm = re.sub(r"(?<=[0-9])(20\d{2}\s*年\s*\d{1,2}\s*月)", r" \1", text)
+    pattern = re.compile(
+        r"(20\d{2})\s*年\s*(\d{1,2})\s*月\s+"
+        r"((?:[0-9][0-9,]*(?:\.[0-9]+)?\s+){4}[0-9][0-9,]*(?:\.[0-9]+)?)")
+    raw: dict[int, dict[int, list[float]]] = {}
+    for m in pattern.finditer(norm):
+        year, month = int(m.group(1)), int(m.group(2))
+        nums = [float(x.replace(",", "")) for x in m.group(3).split()]
+        if len(nums) != 5:
+            continue
+        vol, cumvol, rev, cumrev, price = nums
+        if not (1 <= month <= 12 and 0 < vol < 1e5 and 0 < rev < 1e4 and 1 < price < 100):
+            continue
+        if cumvol + 0.05 < vol or cumrev + 0.05 < rev:
+            continue
+        raw.setdefault(year, {})[month] = nums
+
+    valid: dict[int, dict[int, tuple[float, float, float]]] = {}
+    for year, months in raw.items():
+        if len(months) < 2:
+            continue
+        ok, prev_cv, prev_cr = True, 0.0, 0.0
+        for mo in sorted(months):
+            v, cv, r, cr, _ = months[mo]
+            if abs(prev_cv + v - cv) > 0.15 or abs(prev_cr + r - cr) > 0.2:
+                ok = False
+                break
+            prev_cv, prev_cr = cv, cr
+        if ok:
+            # 收入单位可能为亿元或万元，按量级归一到亿元
+            revs = [months[mo][2] for mo in months]
+            scale = 10000.0 if max(revs) > 500 else 1.0
+            valid[year] = {
+                mo: (months[mo][0], round(months[mo][2] / scale, 2), months[mo][4])
+                for mo in months
+            }
+    return valid
+
+
 def parse_brief(title: str, raw_text: str) -> dict:
     text = clean(raw_text)
     rec: dict = {}
@@ -148,6 +195,10 @@ def parse_brief(title: str, raw_text: str) -> dict:
         re.search(r"(20\d{2})\s*年\s*(\d{1,2})\s*月", text)
     if m:
         rec["year"], rec["month"] = int(m.group(1)), int(m.group(2))
+
+    table = parse_monthly_table(text)
+    if table:
+        rec["table"] = table
 
     vol, vol_pos = None, -1
     for pat in (
@@ -159,6 +210,19 @@ def parse_brief(title: str, raw_text: str) -> dict:
         vol, vol_pos = search_float(pat, text)
         if vol:
             break
+    if not vol:
+        # 华统等按“头”披露，如：生猪销售数量155,742头
+        m = re.search(r"生猪销(?:售)?数量\s*([0-9][0-9,]*)\s*头", text)
+        if m:
+            vol = round(float(m.group(1).replace(",", "")) / 10000, 2)
+            vol_pos = m.start()
+    if not vol:
+        # 巨星等表头写法：商品肥猪 25.72 -44.39
+        m = re.search(r"商品肥猪\s+([0-9]+(?:\.[0-9]+)?)\s+([+-]?[0-9]+(?:\.[0-9]+)?)", text)
+        if m:
+            vol = float(m.group(1))
+            vol_pos = m.start()
+            rec["yoy"] = float(m.group(2))
     if vol:
         rec["vol"] = vol
         # 只在本月销量之后的窗口里找收入和均价，避免命中累计列或其它业务
@@ -181,6 +245,23 @@ def parse_brief(title: str, raw_text: str) -> dict:
     if price:
         rec["price"] = price
 
+    # 表格数据经过累计列校验，可信度最高，仅用于补全文本未解析出的字段
+    year, month = rec.get("year"), rec.get("month")
+    if table and year and month in table.get(year, {}):
+        tv, tr, tp = table[year][month]
+        for field, val in (("vol", tv), ("rev", tr), ("price", tp)):
+            if rec.get(field) is None:
+                rec[field] = val
+
+    # 累计值（如“1-11月累计销售生猪…”），用于跨月汇总
+    m = re.search(r"累计销售(?:生猪|商品猪|肉猪|商品肥猪)[^0-9]{0,6}?" + NUM + r"\s*万头", text)
+    if m:
+        rec["cumVol"] = round(float(m.group(1).replace(",", "")), 2)
+    m = re.search(r"累计销售(?:收入|金额)[^0-9]{0,6}?" + NUM + r"\s*(亿元|万元)", text)
+    if m:
+        value = float(m.group(1).replace(",", ""))
+        rec["cumRev"] = round(value if m.group(2) == "亿元" else value / 10000, 2)
+
     # 同比只在该月销量所在的同一句里解析，避免误取累计同比
     if vol:
         for sentence in re.split(r"[。\n]", text):
@@ -200,7 +281,56 @@ def parse_brief(title: str, raw_text: str) -> dict:
 
 # ---------------------------------------------------------------- 价格
 
-def fetch_price() -> dict | None:
+def fetch_cvonet_price() -> dict | None:
+    """现代畜牧网每日《全国生猪市场价格日报》，含生猪最低/最高/均价与前日均价。"""
+    today = dt.date.today()
+    try:
+        html = decode(http_get(CVONET_LIST))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] cvonet 列表抓取失败: {exc}")
+        return None
+    links = re.findall(
+        r'href="(/price/detail/\d+\.html)"[^>]*>\s*(20\d{2})年(\d{1,2})月(\d{1,2})日全国生猪市场价格日报',
+        html)
+    best = None
+    for href, y, mo, d in links:
+        try:
+            day = dt.date(int(y), int(mo), int(d))
+        except ValueError:
+            continue
+        if day <= today and (today - day).days <= 10:
+            if best is None or day > best[0]:
+                best = (day, href)
+    if not best:
+        return None
+    day, href = best
+    try:
+        detail = clean(re.sub(r"<[^>]+>", " ", decode(http_get("http://www.cvonet.com" + href))))
+    except Exception as exc:  # noqa: BLE001
+        print(f"[warn] cvonet 日报抓取失败: {exc}")
+        return None
+    m = re.search(
+        r"生猪（元/公斤）\s*([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([0-9.]+)\s+([+-]?[0-9.]+)",
+        detail)
+    if not m:
+        return None
+    low, high, avg, prev = (float(m.group(i)) for i in range(1, 5))
+    change = float(m.group(5))
+    return {
+        "date": day.isoformat(),
+        "price": avg,
+        "low": low,
+        "high": high,
+        "prev": prev,
+        "change": change,
+        "changePct": round((avg / prev - 1) * 100, 2) if prev else None,
+        "unit": "元/公斤",
+        "source": "现代畜牧网",
+        "stale": (today - day).days > 3,
+    }
+
+
+def fetch_soozhu_price() -> dict | None:
     try:
         text = clean(re.sub(r"<[^>]+>", " ", decode(http_get(PRICE_PAGE))))
     except Exception as exc:  # noqa: BLE001
@@ -231,6 +361,10 @@ def fetch_price() -> dict | None:
         "source": "搜猪网",
         "stale": (today - best[0]).days > 3,
     }
+
+
+def fetch_price() -> dict | None:
+    return fetch_cvonet_price() or fetch_soozhu_price()
 
 
 # ---------------------------------------------------------------- 写回
@@ -264,7 +398,9 @@ def upsert(data: dict, ann: dict, rec: dict) -> bool:
         }
         data["companies"].append(company)
 
-    ensure_len(company, month)
+    table = rec.get("table") or {}
+    max_month = max([month] + list(table.get(year, {}).keys()))
+    ensure_len(company, max_month)
     idx = month - 1
     changed = False
     for field in ("vol", "rev", "price", "yoy"):
@@ -275,11 +411,35 @@ def upsert(data: dict, ann: dict, rec: dict) -> bool:
                 company[field][idx] = rec[field]
             changed = True
 
-    vols = company["vol"][:month]
-    revs = company["rev"][:month]
-    if len(vols) == month and all(v is not None for v in vols):
+    # 用已验证的月度表补齐历史空缺（不覆盖已有值）；若表格口径与正文当月值不一致
+    # （如正文为生猪合计、表格仅商品猪），则不补历史，避免序列口径混杂
+    table_month = table.get(year, {}).get(month)
+    consistent = not table_month or rec.get("vol") is None or abs(float(rec["vol"]) - table_month[0]) < 0.02
+    if consistent:
+        for mo, (tv, tr, tp) in table.get(year, {}).items():
+            for field, val in (("vol", tv), ("rev", tr), ("price", tp)):
+                arr = company[field]
+                if val is not None and arr[mo - 1] is None:
+                    arr[mo - 1] = val
+                    changed = True
+
+    if changed:
+        # 新的正式月份数据已到，清掉此前的占位标注
+        if company.get("period"):
+            company.pop("period", None)
+        note = company.get("note") or ""
+        if "10月数据" in note or note.startswith("仅披露"):
+            company["note"] = ""
+
+    vols = company["vol"]
+    revs = company["rev"]
+    if rec.get("cumVol") is not None:
+        company["cumVol"] = rec["cumVol"]
+    elif vols and all(v is not None for v in vols):
         company["cumVol"] = round(sum(vols), 2)
-    if len(revs) == month and all(v is not None for v in revs):
+    if rec.get("cumRev") is not None:
+        company["cumRev"] = rec["cumRev"]
+    elif revs and all(v is not None for v in revs):
         company["cumRev"] = round(sum(revs), 2)
 
     data["period"] = f"{year}-{month:02d}"
@@ -301,7 +461,8 @@ def main() -> int:
     known = {c["code"] for c in data["companies"]}
     announcements = [
         a for a in announcements
-        if a["code"] in known or "猪" in a["title"]
+        if (a["code"] in known or "猪" in a["title"])
+        and not ("鸡" in a["title"] and "生猪" not in a["title"])
     ]
     print(f"[info] 命中公告 {len(announcements)} 条")
 
@@ -323,14 +484,18 @@ def main() -> int:
     if price:
         market = data.setdefault("market", {})
         old = market.get("spotPrice") or {}
-        if old.get("price") and old.get("date") != price["date"]:
-            price["changePct"] = round((price["price"] / old["price"] - 1) * 100, 2)
-        elif old.get("date") == price["date"] and old.get("changePct") is not None:
-            price["changePct"] = old["changePct"]
+        if price.get("changePct") is None:
+            if old.get("price") and old.get("date") != price["date"]:
+                price["changePct"] = round((price["price"] / old["price"] - 1) * 100, 2)
+            elif old.get("date") == price["date"] and old.get("changePct") is not None:
+                price["changePct"] = old["changePct"]
         market["spotPrice"] = price
-        print(f"[info] 猪价 {price['date']} {price['price']} 元/公斤")
+        print(f"[info] 猪价 {price['date']} {price['price']} 元/公斤（{price.get('source')}）")
     else:
         print("[warn] 未获取到新的猪价，保留原值")
+
+    # 默认预警阈值：高于 9 元 / 10 元
+    data.setdefault("alerts", {"priceThresholds": [9, 10], "unit": "元/公斤"})
 
     data["updatedAt"] = dt.datetime.now(dt.timezone(dt.timedelta(hours=8))).isoformat(timespec="minutes")
     data["announcements"] = announcements[:30]
