@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "year": 2026,
   "period": "2026-11",
-  "updatedAt": "2026-12-16T01:21+08:00",
+  "updatedAt": "2026-12-16T21:51+08:00",
   "sourceNote": "数据来自各公司月度销售简报（巨潮资讯网）及公开行情，未经审计。",
   "alerts": {
     "trendMonths": 3,
@@ -38,16 +38,12 @@
           "asOf": "2026前三季度"
         },
         "spotPrice": {
-          "date": "2026-12-15",
-          "price": 9.9,
-          "low": 8.95,
-          "high": 10.46,
-          "prev": 9.88,
-          "change": 0.02,
-          "changePct": 0.2,
+          "date": "2026-11-13",
+          "price": 8.56,
           "unit": "元/公斤",
-          "source": "现代畜牧网",
-          "stale": false
+          "source": "搜猪网",
+          "stale": true,
+          "changePct": -13.54
         }
       },
       "companies": [
@@ -1018,83 +1014,69 @@
           "name": "华统股份",
           "title": "2026年11月畜禽销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-15/1225724155.PDF",
-          "date": "2026-12-15"
+          "date": "2026-12-14"
         },
         {
           "code": "000735",
           "name": "罗 牛 山",
           "title": "2026年11月畜牧行业销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-15/1225723590.PDF",
-          "date": "2026-12-15"
+          "date": "2026-12-14"
         },
         {
           "code": "002567",
           "name": "唐人神",
           "title": "2026年11月生猪销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-11/1225718380.PDF",
-          "date": "2026-12-11"
+          "date": "2026-12-10"
         },
         {
           "code": "002385",
           "name": "大北农",
           "title": "2026年11月份商品肥猪销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-11/1225717812.PDF",
-          "date": "2026-12-11"
+          "date": "2026-12-10"
         },
         {
           "code": "000048",
           "name": "京基智农",
           "title": "2026年11月生猪销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-10/1225716798.PDF",
-          "date": "2026-12-10"
+          "date": "2026-12-09"
         },
         {
           "code": "002100",
           "name": "天康生物",
           "title": "2026年11月份生猪销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-10/1225716041.PDF",
-          "date": "2026-12-10"
+          "date": "2026-12-09"
         },
         {
           "code": "002548",
           "name": "金新农",
           "title": "2026年11月生猪销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225714661.PDF",
-          "date": "2026-12-09"
+          "date": "2026-12-08"
         },
         {
           "code": "002157",
           "name": "正邦科技",
           "title": "关于2026年11月份生猪销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713537.PDF",
-          "date": "2026-12-09"
+          "date": "2026-12-08"
         },
         {
           "code": "002661",
           "name": "克明食品",
           "title": "2026年11月生猪销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713162.PDF",
-          "date": "2026-12-09"
+          "date": "2026-12-08"
         },
         {
           "code": "002124",
           "name": "天邦食品",
           "title": "2026年11月份商品猪销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225714520.PDF",
-          "date": "2026-12-09"
-        },
-        {
-          "code": "605296",
-          "name": "神农集团",
-          "title": "云南神农农业产业集团股份有限公司2026年11月养殖业务主要经营数据公告",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713197.PDF",
-          "date": "2026-12-09"
-        },
-        {
-          "code": "001201",
-          "name": "东瑞股份",
-          "title": "2026年11月份生猪销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225710985.PDF",
           "date": "2026-12-08"
         },
         {
@@ -1105,32 +1087,39 @@
           "date": "2026-12-08"
         },
         {
+          "code": "605296",
+          "name": "神农集团",
+          "title": "云南神农农业产业集团股份有限公司2026年11月养殖业务主要经营数据公告",
+          "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713197.PDF",
+          "date": "2026-12-08"
+        },
+        {
+          "code": "001201",
+          "name": "东瑞股份",
+          "title": "2026年11月份生猪销售简报",
+          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225710985.PDF",
+          "date": "2026-12-07"
+        },
+        {
           "code": "002714",
           "name": "牧原股份",
           "title": "2026年11月份销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225711881.PDF",
-          "date": "2026-12-08"
+          "date": "2026-12-07"
         },
         {
           "code": "000876",
           "name": "新 希 望",
           "title": "2026年11月销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225710807.PDF",
-          "date": "2026-12-08"
+          "date": "2026-12-07"
         },
         {
           "code": "603477",
           "name": "巨星农牧",
           "title": "乐山巨星农牧股份有限公司2026年11月养殖业务销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225710566.PDF",
-          "date": "2026-12-08"
-        },
-        {
-          "code": "603363",
-          "name": "傲农生物",
-          "title": "福建傲农生物科技集团股份有限公司2026年11月养殖业务主要经营数据公告",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225711081.PDF",
-          "date": "2026-12-08"
+          "date": "2026-12-07"
         },
         {
           "code": "300498",
@@ -1140,11 +1129,11 @@
           "date": "2026-12-07"
         },
         {
-          "code": "000702",
-          "name": "正虹科技",
-          "title": "2026年11月生猪销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-05/1225707325.PDF",
-          "date": "2026-12-05"
+          "code": "603363",
+          "name": "傲农生物",
+          "title": "福建傲农生物科技集团股份有限公司2026年11月养殖业务主要经营数据公告",
+          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225711081.PDF",
+          "date": "2026-12-07"
         }
       ],
       "coverageNote": "覆盖 A 股 20 家主要生猪养殖上市公司；月度数据来自巨潮资讯网销售简报，每日猪价来自现代畜牧网。",
