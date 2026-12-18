@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "year": 2026,
   "period": "2026-11",
-  "updatedAt": "2026-12-17T17:03+08:00",
+  "updatedAt": "2026-12-18T16:59+08:00",
   "sourceNote": "数据来自各公司月度销售简报（巨潮资讯网）及公开行情，未经审计。",
   "alerts": {
     "trendMonths": 3,
@@ -38,13 +38,13 @@
           "asOf": "2026前三季度"
         },
         "spotPrice": {
-          "date": "2026-12-17",
-          "price": 9.66,
+          "date": "2026-12-18",
+          "price": 9.78,
           "low": 8.95,
           "high": 10.46,
-          "prev": 9.68,
-          "change": -0.02,
-          "changePct": -0.21,
+          "prev": 9.66,
+          "change": 0.12,
+          "changePct": 1.24,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1126,13 +1126,6 @@
           "date": "2026-12-07"
         },
         {
-          "code": "300498",
-          "name": "温氏股份",
-          "title": "2026年11月主产品销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-07/1225710579.PDF",
-          "date": "2026-12-07"
-        },
-        {
           "code": "603363",
           "name": "傲农生物",
           "title": "福建傲农生物科技集团股份有限公司2026年11月养殖业务主要经营数据公告",
@@ -1153,13 +1146,13 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-17",
-          "price": 33.15,
+          "date": "2026-12-18",
+          "price": 33.2,
           "low": 32.5,
           "high": 34.91,
           "prev": 33.15,
-          "change": 0.0,
-          "changePct": 0.0,
+          "change": 0.05,
+          "changePct": 0.15,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1229,7 +1222,7 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-17",
+          "date": "2026-12-18",
           "price": 29.15,
           "low": 28.2,
           "high": 33.5,
