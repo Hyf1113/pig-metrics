@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "year": 2026,
   "period": "2026-11",
-  "updatedAt": "2026-12-18T16:59+08:00",
+  "updatedAt": "2026-12-19T16:47+08:00",
   "sourceNote": "数据来自各公司月度销售简报（巨潮资讯网）及公开行情，未经审计。",
   "alerts": {
     "trendMonths": 3,
@@ -1084,53 +1084,11 @@
           "date": "2026-12-08"
         },
         {
-          "code": "300761",
-          "name": "立华股份",
-          "title": "2026年11月销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225713369.PDF",
-          "date": "2026-12-08"
-        },
-        {
           "code": "605296",
           "name": "神农集团",
           "title": "云南神农农业产业集团股份有限公司2026年11月养殖业务主要经营数据公告",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713197.PDF",
           "date": "2026-12-08"
-        },
-        {
-          "code": "001201",
-          "name": "东瑞股份",
-          "title": "2026年11月份生猪销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225710985.PDF",
-          "date": "2026-12-07"
-        },
-        {
-          "code": "002714",
-          "name": "牧原股份",
-          "title": "2026年11月份销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225711881.PDF",
-          "date": "2026-12-07"
-        },
-        {
-          "code": "000876",
-          "name": "新 希 望",
-          "title": "2026年11月销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225710807.PDF",
-          "date": "2026-12-07"
-        },
-        {
-          "code": "603477",
-          "name": "巨星农牧",
-          "title": "乐山巨星农牧股份有限公司2026年11月养殖业务销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225710566.PDF",
-          "date": "2026-12-07"
-        },
-        {
-          "code": "603363",
-          "name": "傲农生物",
-          "title": "福建傲农生物科技集团股份有限公司2026年11月养殖业务主要经营数据公告",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-08/1225711081.PDF",
-          "date": "2026-12-07"
         }
       ],
       "coverageNote": "覆盖 A 股 20 家主要生猪养殖上市公司；月度数据来自巨潮资讯网销售简报，每日猪价来自现代畜牧网。",
