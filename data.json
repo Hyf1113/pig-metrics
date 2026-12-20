@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "year": 2026,
   "period": "2026-11",
-  "updatedAt": "2026-12-19T16:47+08:00",
+  "updatedAt": "2026-12-20T16:53+08:00",
   "sourceNote": "数据来自各公司月度销售简报（巨潮资讯网）及公开行情，未经审计。",
   "alerts": {
     "trendMonths": 3,
@@ -1054,41 +1054,6 @@
           "title": "2026年11月份生猪销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-10/1225716041.PDF",
           "date": "2026-12-09"
-        },
-        {
-          "code": "002548",
-          "name": "金新农",
-          "title": "2026年11月生猪销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225714661.PDF",
-          "date": "2026-12-08"
-        },
-        {
-          "code": "002157",
-          "name": "正邦科技",
-          "title": "关于2026年11月份生猪销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713537.PDF",
-          "date": "2026-12-08"
-        },
-        {
-          "code": "002661",
-          "name": "克明食品",
-          "title": "2026年11月生猪销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713162.PDF",
-          "date": "2026-12-08"
-        },
-        {
-          "code": "002124",
-          "name": "天邦食品",
-          "title": "2026年11月份商品猪销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225714520.PDF",
-          "date": "2026-12-08"
-        },
-        {
-          "code": "605296",
-          "name": "神农集团",
-          "title": "云南神农农业产业集团股份有限公司2026年11月养殖业务主要经营数据公告",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-09/1225713197.PDF",
-          "date": "2026-12-08"
         }
       ],
       "coverageNote": "覆盖 A 股 20 家主要生猪养殖上市公司；月度数据来自巨潮资讯网销售简报，每日猪价来自现代畜牧网。",
