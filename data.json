@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "year": 2026,
   "period": "2026-11",
-  "updatedAt": "2026-12-20T16:53+08:00",
+  "updatedAt": "2026-12-21T17:54+08:00",
   "sourceNote": "数据来自各公司月度销售简报（巨潮资讯网）及公开行情，未经审计。",
   "alerts": {
     "trendMonths": 3,
@@ -38,13 +38,13 @@
           "asOf": "2026前三季度"
         },
         "spotPrice": {
-          "date": "2026-12-18",
-          "price": 9.78,
+          "date": "2026-12-21",
+          "price": 9.88,
           "low": 8.95,
           "high": 10.46,
-          "prev": 9.66,
-          "change": 0.12,
-          "changePct": 1.24,
+          "prev": 978.0,
+          "change": 0.1,
+          "changePct": -98.99,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1040,20 +1040,6 @@
           "title": "2026年11月份商品肥猪销售情况简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-11/1225717812.PDF",
           "date": "2026-12-10"
-        },
-        {
-          "code": "000048",
-          "name": "京基智农",
-          "title": "2026年11月生猪销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-10/1225716798.PDF",
-          "date": "2026-12-09"
-        },
-        {
-          "code": "002100",
-          "name": "天康生物",
-          "title": "2026年11月份生猪销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-10/1225716041.PDF",
-          "date": "2026-12-09"
         }
       ],
       "coverageNote": "覆盖 A 股 20 家主要生猪养殖上市公司；月度数据来自巨潮资讯网销售简报，每日猪价来自现代畜牧网。",
@@ -1069,13 +1055,13 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-18",
-          "price": 33.2,
+          "date": "2026-12-21",
+          "price": 33.15,
           "low": 32.5,
           "high": 34.91,
-          "prev": 33.15,
-          "change": 0.05,
-          "changePct": 0.15,
+          "prev": 33.2,
+          "change": -0.05,
+          "changePct": -0.15,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1145,7 +1131,7 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-18",
+          "date": "2026-12-21",
           "price": 29.15,
           "low": 28.2,
           "high": 33.5,
