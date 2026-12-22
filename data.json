@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "year": 2026,
   "period": "2026-11",
-  "updatedAt": "2026-12-21T17:54+08:00",
+  "updatedAt": "2026-12-22T17:42+08:00",
   "sourceNote": "数据来自各公司月度销售简报（巨潮资讯网）及公开行情，未经审计。",
   "alerts": {
     "trendMonths": 3,
@@ -38,13 +38,13 @@
           "asOf": "2026前三季度"
         },
         "spotPrice": {
-          "date": "2026-12-21",
-          "price": 9.88,
+          "date": "2026-12-22",
+          "price": 9.67,
           "low": 8.95,
           "high": 10.46,
-          "prev": 978.0,
-          "change": 0.1,
-          "changePct": -98.99,
+          "prev": 9.88,
+          "change": -0.21,
+          "changePct": -2.13,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1026,20 +1026,6 @@
           "title": "2026年11月畜牧行业销售简报",
           "url": "https://static.cninfo.com.cn/finalpage/2026-12-15/1225723590.PDF",
           "date": "2026-12-14"
-        },
-        {
-          "code": "002567",
-          "name": "唐人神",
-          "title": "2026年11月生猪销售简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-11/1225718380.PDF",
-          "date": "2026-12-10"
-        },
-        {
-          "code": "002385",
-          "name": "大北农",
-          "title": "2026年11月份商品肥猪销售情况简报",
-          "url": "https://static.cninfo.com.cn/finalpage/2026-12-11/1225717812.PDF",
-          "date": "2026-12-10"
         }
       ],
       "coverageNote": "覆盖 A 股 20 家主要生猪养殖上市公司；月度数据来自巨潮资讯网销售简报，每日猪价来自现代畜牧网。",
@@ -1055,13 +1041,13 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-21",
+          "date": "2026-12-22",
           "price": 33.15,
           "low": 32.5,
           "high": 34.91,
-          "prev": 33.2,
-          "change": -0.05,
-          "changePct": -0.15,
+          "prev": 33.15,
+          "change": 0.0,
+          "changePct": 0.0,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1131,13 +1117,13 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-21",
-          "price": 29.15,
+          "date": "2026-12-22",
+          "price": 29.2,
           "low": 28.2,
           "high": 33.5,
           "prev": 29.15,
-          "change": 0.0,
-          "changePct": 0.0,
+          "change": 0.05,
+          "changePct": 0.17,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
