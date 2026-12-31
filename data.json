@@ -2,7 +2,7 @@
   "schemaVersion": 3,
   "year": 2026,
   "period": "2026-11",
-  "updatedAt": "2026-12-30T18:06+08:00",
+  "updatedAt": "2026-12-31T17:58+08:00",
   "sourceNote": "数据来自各公司月度销售简报（巨潮资讯网）及公开行情，未经审计。",
   "alerts": {
     "trendMonths": 3,
@@ -38,13 +38,13 @@
           "asOf": "2026前三季度"
         },
         "spotPrice": {
-          "date": "2026-12-30",
-          "price": 9.38,
+          "date": "2026-12-31",
+          "price": 9.33,
           "low": 8.95,
           "high": 10.85,
-          "prev": 9.4,
-          "change": -0.02,
-          "changePct": -0.21,
+          "prev": 9.38,
+          "change": -0.05,
+          "changePct": -0.53,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1026,13 +1026,13 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "price": 32.9,
           "low": 32.5,
           "high": 34.91,
-          "prev": 33.0,
-          "change": -0.1,
-          "changePct": -0.3,
+          "prev": 32.9,
+          "change": 0.0,
+          "changePct": 0.0,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
@@ -1102,13 +1102,13 @@
       "verb": "出栏",
       "market": {
         "spotPrice": {
-          "date": "2026-12-30",
+          "date": "2026-12-31",
           "price": 29.05,
           "low": 28.2,
           "high": 33.5,
-          "prev": 29.15,
-          "change": -0.1,
-          "changePct": -0.34,
+          "prev": 29.05,
+          "change": 0.0,
+          "changePct": 0.0,
           "unit": "元/公斤",
           "source": "现代畜牧网",
           "stale": false
